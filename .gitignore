@@ -43,3 +43,7 @@ next-env.d.ts
 # local lead store (development only)
 /.data
 !.env.example
+
+# raw Lighthouse JSON from baseline runs (summaries are committed)
+/docs/baseline/lighthouse/
+/docs/baseline/lighthouse-cpu2x/

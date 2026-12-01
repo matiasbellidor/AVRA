@@ -1,0 +1,9 @@
+.next/static totals: JS 728.1 KB, CSS 46.0 KB, fonts 136.0 KB
+route | HTML gz | JS files | JS raw | JS gz | CSS raw | CSS gz
+/ | 43.9 | 8 | 596.1 | 188.3 | 46.0 | 10.3
+/servicios/digital-experience | 20.9 | 7 | 579.6 | 181.9 | 46.0 | 10.3
+/servicios/growth-marketing | 21.2 | 7 | 579.6 | 181.9 | 46.0 | 10.3
+/servicios/vision-intelligence | 36.1 | 7 | 579.6 | 181.9 | 46.0 | 10.3
+/planes | 32.6 | 7 | 579.6 | 181.9 | 46.0 | 10.3
+/contacto | 15.8 | 8 | 589.4 | 185.4 | 46.0 | 10.3
+/privacidad | 21.4 | 7 | 579.6 | 181.9 | 46.0 | 10.3
