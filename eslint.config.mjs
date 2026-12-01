@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Node tooling (CommonJS on purpose) and the vendored scroll-world engine.
+    "scripts/**",
+    "lib/scroll-world/**",
   ]),
 ]);
 

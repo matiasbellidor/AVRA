@@ -1,0 +1,22 @@
+{
+  "_comment": "Scene 4 (Lectura) floor plan, shared by scripts/scenes.mjs (the still) and lib/vision-overlay.ts (simulated detection layer). Scene units: 1600 x 1000. hx/hy = heat hot spot.",
+  "plan": { "x": 620, "y": 150, "w": 880, "h": 700 },
+  "people": [
+    { "id": "P-04", "x": 905, "y": 300, "tracked": true },
+    { "id": "P-07", "x": 905, "y": 372, "tracked": true },
+    { "id": null, "x": 905, "y": 444, "tracked": false },
+    { "id": "P-11", "x": 1312, "y": 712, "tracked": true },
+    { "id": null, "x": 760, "y": 560, "tracked": false },
+    { "id": null, "x": 820, "y": 610, "tracked": false },
+    { "id": null, "x": 1180, "y": 560, "tracked": false },
+    { "id": null, "x": 1240, "y": 612, "tracked": false },
+    { "id": null, "x": 1100, "y": 360, "tracked": false },
+    { "id": null, "x": 760, "y": 700, "tracked": false }
+  ],
+  "zones": [
+    { "label": "CAJA", "x": 680, "y": 190, "w": 360, "h": 300, "heat": 0.95, "hx": 905, "hy": 330 },
+    { "label": "MESAS", "x": 700, "y": 500, "w": 640, "h": 330, "heat": 0.5, "hx": 1000, "hy": 610 },
+    { "label": "ENTRADA", "x": 1380, "y": 560, "w": 110, "h": 200, "heat": 0.75, "hx": 1440, "hy": 640 }
+  ],
+  "focus": [1060, 480]
+}
