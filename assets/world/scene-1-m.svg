@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="710 150 600 1000" width="600" height="1000"><defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="710 20 600 1000" width="600" height="1000"><defs>
 <radialGradient id="vig" cx="62%" cy="52%" r="70%"><stop offset="0" stop-color="#14201B"/><stop offset=".55" stop-color="#0E1512"/><stop offset="1" stop-color="#0B0F0D"/></radialGradient>
 <radialGradient id="warm"><stop offset="0" stop-color="#FFF3DA"/><stop offset="1" stop-color="#FFF3DA" stop-opacity="0"/></radialGradient>
 <radialGradient id="mintglow"><stop offset="0" stop-color="#00E676" stop-opacity=".55"/><stop offset="1" stop-color="#00E676" stop-opacity="0"/></radialGradient>

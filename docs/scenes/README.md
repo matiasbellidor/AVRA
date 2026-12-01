@@ -6,8 +6,11 @@ each scene and hops to the next): **Pantalla → Calle → Local → Lectura →
 ## Current state (2026-12-01)
 
 - The site ships **AVRA's own vector dioramas** (`scripts/scenes.mjs` → `assets/world/*.svg`,
-  rasterized to `public/world/*.webp` by `scripts/rasterize.mjs`). The engine runs in
-  *stills mode*: it dives toward each scene's focal point and crossfades at the seams.
+  rasterized to `public/world/*.webp` by `scripts/rasterize.mjs`). This is the zero-cost
+  mode of the master prompt (Stage A, SVG/CSS 2.5D): each scene is a transparent base
+  layer plus a float layer (phone, Maps pin, pendant lamps, isotype curve) that scales
+  faster, and the seams are zoom-throughs defined in `content/world.views.json`
+  (`dive`, `rise`, `fold`). Review sheets: `docs/screenshots/recorrido/`.
 - The AI clips described below are **not generated**: they need `[PRESUPUESTO_ASSETS]`
   approved, the Monid CLI with an API key and balance, the Higgsfield CLI logged in
   (OAuth, done by AVRA) and ffmpeg.

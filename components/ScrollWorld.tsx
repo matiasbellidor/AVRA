@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { WORLD_CONNECTORS, WORLD_CONNECTORS_MOBILE, WORLD_SECTIONS } from "@/content/world.config";
+import { WORLD_CONNECTORS, WORLD_CONNECTORS_MOBILE, WORLD_SEAMS, WORLD_SECTIONS } from "@/content/world.config";
 import { lecturaOverlay } from "@/lib/vision-overlay";
 import { track } from "@/lib/analytics";
 
@@ -31,6 +31,7 @@ export default function ScrollWorld() {
         })),
         connectors: WORLD_CONNECTORS,
         connectorsMobile: WORLD_CONNECTORS_MOBILE,
+        seams: WORLD_SEAMS,
         crossfade: hasClips ? 0.12 : 0.34,
         atmosphere: false,
         route: true,

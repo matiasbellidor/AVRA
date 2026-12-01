@@ -61,16 +61,26 @@ On Cream the isotype leg is Mint Deep `#007A3D`; on Deep Black it is Mint `#00E6
 ## Journey scenes
 
 ```bash
-npm run scenes            # assets/world/*.svg  (vector dioramas, no text)
+npm run scenes            # assets/world/*.svg + content/world.views.json (geometry, seams)
 node scripts/rasterize.mjs # public/world/*.webp (what the site serves)
 ```
+
+Zero-cost mode (master prompt §7, Stage A): every scene is drawn in code and
+published in three files: `scene-N` (flattened composite: hero poster and the
+no-JS list), `scene-N-base` and `scene-N-float` (transparent layers the engine
+moves at different speeds for 2.5D depth). The seams between scenes are
+scroll-bound zoom-throughs made of transform + opacity only: into the phone
+screen, through the café door, the room floor flattening into the plan, and the
+plan folding back onto the café roof. No video, no paid service.
 
 The engine (`lib/scroll-world/scrub-engine.js`) comes from
 [oso95/scroll-world](https://github.com/oso95/scroll-world) with patches marked
 `AVRA:` (sticky pin instead of fixed layers, scroll measured from the section,
 `destroy()`, stills-mode dive toward a focal point, inline overlay for scene 4,
-scene-change callback, aria-hidden copy). To switch to AI video clips, follow
-`docs/scenes/README.md` and add `clip` / connectors in `content/world.config.ts`.
+scene-change callback, aria-hidden copy, 2.5D layers and zoom-through seams).
+With reduced motion there are no transforms, only crossfades between stills.
+To switch to AI video clips, follow `docs/scenes/README.md` and add `clip` /
+connectors in `content/world.config.ts`; the engine then plays the clips instead.
 
 ## Analytics
 
@@ -87,10 +97,11 @@ BASE_URL=http://localhost:3100 PLAYWRIGHT_DIR=... node scripts/qa/responsive.cjs
 # against `npm start` without FORM_WEBHOOK_URL add NO_DESTINATION=1
 ```
 
-Last run (2026-12-01): 60/60 interactions, 0 axe WCAG 2.1 AA violations on 7 pages,
-no overflow or small tap targets at 320/360/390/768/1024/1280/1440 px. Lighthouse
-mobile (production build, local): Performance 79, Accessibility 100, Best
-Practices 100, SEO 100 (`docs/lighthouse/`). See `docs/accesibilidad.md`.
+Last run (2026-12-01, after Stage A): 60/60 interactions, 0 axe WCAG 2.1 AA
+violations on 7 pages, no overflow or small tap targets at 320/360/390/768/1024/1280/1440 px.
+Lighthouse mobile on the home (production build, local, 3 runs): Performance
+76–81 with the default 4× CPU and 88–95 with the 2× calibration of `docs/baseline.md`;
+Accessibility, Best Practices and SEO 100; CLS 0. See `docs/accesibilidad.md`.
 
 ## Deploy
 

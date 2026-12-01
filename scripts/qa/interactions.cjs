@@ -215,8 +215,11 @@ async function newPage(browser, opts = {}) {
     await page.evaluate(() => document.getElementById("recorrido").scrollIntoView({ behavior: "instant" }));
     await page.evaluate(() => scrollBy(0, innerHeight * 2));
     await page.waitForTimeout(400);
-    const t = await page.evaluate(() => [...document.querySelectorAll(".sw-scene__media")].map((m) => m.style.transform));
-    ok("Reduced motion: journey stills do not zoom", t.every((x) => x === "scale(1.0000)" || x === "scale(1)"), t.join(" "));
+    // Computed transform of every layer (base media and 2.5D float): none or the identity.
+    const t = await page.evaluate(() =>
+      [...document.querySelectorAll(".sw-scene__media, .sw-scene__float")].map((m) => getComputedStyle(m).transform)
+    );
+    ok("Reduced motion: journey stills do not zoom", t.length > 0 && t.every((x) => x === "none" || x === "matrix(1, 0, 0, 1, 0, 0)"), t.join(" "));
     const introShown = await page.evaluate(() => getComputedStyle(document.querySelector(".intro")).display);
     ok("Reduced motion: brand intro not shown", introShown === "none");
     await ctx.close();

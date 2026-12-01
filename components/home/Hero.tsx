@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Isotype } from "../brand/Logo";
+import DragMark from "./DragMark";
 import { SITE } from "@/content/site";
 
 // Master prompt, Example 1. The scene-1 still is the poster behind the copy so
@@ -40,7 +40,7 @@ export default function Hero() {
           </div>
         </div>
         <div className="col-span-5 hidden items-end justify-end lg:flex" aria-hidden="true">
-          <Isotype tone="dark" draw className="h-[40vh] w-auto max-h-[420px]" />
+          <DragMark />
         </div>
       </div>
       <div className="scroll-cue absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 text-cream/70" aria-hidden="true">

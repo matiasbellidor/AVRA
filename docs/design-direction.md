@@ -2,6 +2,8 @@
 
 Fase 1 del rediseño (rama `redesign/avra`, 2026-12-01). Este documento se aprueba antes de tocar código. Lo que dice acá manda sobre la implementación de las fases 2 a 4.
 
+> **Actualización (2026-12-01, noche).** Matías volvió a pasar el prompt maestro del sitio con "continuá con el trabajo", y ese prompt es la fuente principal. Resuelve las preguntas de la sección 14 así: (1) se queda el recorrido de 5 escenas (opción A), ahora en modo sin costo, Stage A: capas 2.5D y costuras con zoom continuo atadas al scroll; (2) el formulario se queda (§6 y §9 del prompt); (5) el criterio es Lighthouse móvil ≥ 75 en rendimiento y ≥ 90 en el resto; (6) Satoshi, con IBM Plex Mono solo para datos e IDs. El prompt también pide la palabra en itálica del titular, los servicios numerados, el proceso con números romanos y el monograma arrastrable (referencia Gestelt), así que esas propuestas de las secciones 2.2 y 6 quedan sin efecto. Siguen abiertas: (3) el nombre visible, (4) "Recomendado para empezar" y el reloj del header (el prompt lo nombra como referencia de Mila Stone; el pedido del rediseño decía sacarlo).
+
 ## 1. En cinco líneas
 
 - **Un solo elemento memorable:** el camino de un cliente, del celular a la puerta del local, dibujado como una pila isométrica de tres capas que se abre cuando la tocás. Cada capa es un servicio. Todo lo demás queda quieto y sobrio.

@@ -112,16 +112,15 @@ function pin(x, y, s = 1) {
   );
 }
 
-// Defs + atmosphere shared by every scene: a soft vignette that keeps the
-// diorama readable on the Deep Black page without a hard rectangle edge.
+// Defs shared by every scene. `vig` is the soft vignette of the flattened
+// composites; the engine layers are transparent and the same vignette is drawn
+// in CSS behind them (.sw-sky in app/globals.css).
 const defs = `<defs>
 <radialGradient id="vig" cx="62%" cy="52%" r="70%"><stop offset="0" stop-color="#14201B"/><stop offset=".55" stop-color="#0E1512"/><stop offset="1" stop-color="${C.bg}"/></radialGradient>
 <radialGradient id="warm"><stop offset="0" stop-color="#FFF3DA"/><stop offset="1" stop-color="#FFF3DA" stop-opacity="0"/></radialGradient>
 <radialGradient id="mintglow"><stop offset="0" stop-color="${C.mint}" stop-opacity=".55"/><stop offset="1" stop-color="${C.mint}" stop-opacity="0"/></radialGradient>
 <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13201B"/><stop offset="1" stop-color="#0E1714"/></linearGradient>
 </defs>`;
-const frame = (body) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">${defs}<rect width="1600" height="1000" fill="url(#vig)"/>${body}</svg>`;
 // Diorama slab with a thin mint edge on its front corner: the brand signal line.
 function slab(P, w, d, depth = 46, mat = MAT.ground) {
   return (
@@ -146,9 +145,11 @@ function scenePantalla() {
   // route from the phone to the shop door
   const a = P(250, 250, 0), b = P(150, 385, 0);
   s += route(`M${f(a[0])} ${f(a[1])} Q ${f(a[0] - 120)} ${f(a[1] + 70)} ${f(b[0])} ${f(b[1])}`);
-  // the phone
+  // the phone (float layer: it hovers over its own contact shadow)
   const cx = 1010, top = 150, W = 270, H = 540, L = cx - W / 2;
   s += `<ellipse cx="${cx}" cy="${top + H + 6}" rx="170" ry="34" fill="#000" opacity=".45"/>`;
+  const base = s;
+  s = "";
   s += `<rect x="${L - 10}" y="${top - 10}" width="${W + 20}" height="${H + 20}" rx="44" fill="#1B2622" stroke="${C.lineStrong}"/>`;
   s += `<rect x="${L}" y="${top}" width="${W}" height="${H}" rx="34" fill="url(#screen)"/>`;
   s += `<rect x="${cx - 40}" y="${top + 12}" width="80" height="16" rx="8" fill="#0B0F0D"/>`;
@@ -181,7 +182,7 @@ function scenePantalla() {
   // floating cards: search and message, the two ways people arrive
   s += `<g transform="translate(640 250)"><rect width="200" height="56" rx="28" fill="#17221E" stroke="${C.lineStrong}"/><circle cx="32" cy="28" r="9" fill="none" stroke="${C.cream}" stroke-width="2.5"/><path d="M38 35 l8 8" stroke="${C.cream}" stroke-width="2.5" stroke-linecap="round"/><rect x="58" y="23" width="110" height="10" rx="5" fill="${C.cream}" opacity=".55"/></g>`;
   s += `<g transform="translate(1196 470)"><path d="M0 18 A18 18 0 0 1 18 0 H150 A18 18 0 0 1 168 18 V44 A18 18 0 0 1 150 62 H40 L20 78 L22 62 H18 A18 18 0 0 1 0 44Z" fill="${C.mint}"/><rect x="22" y="20" width="110" height="8" rx="4" fill="${C.bg}" opacity=".8"/><rect x="22" y="36" width="76" height="8" rx="4" fill="${C.bg}" opacity=".55"/></g>`;
-  return frame(s);
+  return { base, float: s };
 }
 
 /* ---------------------------------------------------------------- 2 · Calle */
@@ -226,9 +227,9 @@ function sceneCalle() {
   const a = P(600, 590, 0), b = P(166, 262, 0);
   s += route(`M${f(a[0])} ${f(a[1])} C ${f(a[0] - 40)} ${f(a[1] - 180)} ${f(b[0] + 260)} ${f(b[1] + 120)} ${f(b[0])} ${f(b[1])}`);
   s += `<g transform="translate(${f(a[0] - 16)} ${f(a[1] - 52)})"><rect width="32" height="56" rx="7" fill="#1B2622" stroke="${C.lineStrong}"/><rect x="4" y="6" width="24" height="40" rx="4" fill="${C.mint}"/></g>`;
-  s += pin(f(b[0]), f(b[1] - 132), 1.2);
-  s += `<circle cx="${f(b[0])}" cy="${f(b[1])}" r="60" fill="url(#mintglow)" opacity=".5"/>`;
-  return frame(s);
+  // float layer: the Maps pin hovering over the café door
+  const float = pin(f(b[0]), f(b[1] - 132), 1.2) + `<circle cx="${f(b[0])}" cy="${f(b[1])}" r="60" fill="url(#mintglow)" opacity=".5"/>`;
+  return { base: s, float };
 }
 
 /* ---------------------------------------------------------------- 3 · Local */
@@ -268,16 +269,17 @@ function sceneLocal() {
     s += cup(P, x + 8, y - 4, 40);
     if (n > 1) s += person(P, x + 44, y + 44, 0, { h: 34, op: 0.75 });
   }
-  // pendant lamps above the tables
-  for (const [x, y] of tables) {
-    const [lx, ly] = P(x, y, 150);
-    s += `<line x1="${f(lx)}" y1="${f(ly - 90)}" x2="${f(lx)}" y2="${f(ly)}" stroke="${C.lineStrong}"/>`;
-    s += `<path d="M${f(lx - 15)} ${f(ly + 13)} L${f(lx)} ${f(ly)} L${f(lx + 15)} ${f(ly + 13)}Z" fill="${C.cream}" opacity=".9"/>`;
-  }
   s += plant(P, 520, 40, 1.3) + plant(P, 30, 520, 1.1);
   // entrance mat at the open corner
   s += flat(P, 470, 470, 560, 540, 0.5, C.mint + "33", C.mint + "88");
-  return frame(s);
+  // float layer: pendant lamps hanging from the (cut away) ceiling, nearest to the camera
+  let float = "";
+  for (const [x, y] of tables) {
+    const [lx, ly] = P(x, y, 150);
+    float += `<line x1="${f(lx)}" y1="${f(ly - 90)}" x2="${f(lx)}" y2="${f(ly)}" stroke="${C.lineStrong}"/>`;
+    float += `<path d="M${f(lx - 15)} ${f(ly + 13)} L${f(lx)} ${f(ly)} L${f(lx + 15)} ${f(ly + 13)}Z" fill="${C.cream}" opacity=".9"/>`;
+  }
+  return { base: s, float };
 }
 
 /* ---------------------------------------------------------------- 4 · Lectura */
@@ -318,7 +320,8 @@ function sceneLectura() {
   for (const [, px, py] of PLAN_PEOPLE) {
     s += `<circle cx="${px}" cy="${py}" r="11" fill="${C.cream}" opacity=".9"/><path d="M${px} ${py - 11} l0 -9" stroke="${C.cream}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`;
   }
-  return frame(s);
+  // No float layer: the simulated detection overlay (inline SVG) is this scene's top layer.
+  return { base: s, float: "" };
 }
 
 /* ---------------------------------------------------------------- 5 · Crecimiento */
@@ -341,12 +344,12 @@ function sceneCrecimiento() {
   [[240, 300], [280, 316], [320, 330], [360, 346], [400, 362]].forEach(([qx, qy], i) => (s += person(P, qx, qy, 0, { op: 0.95 - i * 0.07 })));
   s += table(P, 110, 312, 20, 34) + person(P, 82, 330, 0, { h: 22, op: 0.8 }) + person(P, 150, 336, 0, { h: 22, op: 0.8 });
   s += person(P, 200, 420, 0, { op: 0.6 }) + person(P, 300, 460, 0, { op: 0.6 }) + tree(P, 470, 470);
-  // the isotype's mint leg becomes the rising curve (real brand paths)
-  s += `<g transform="translate(600 690) scale(1.25) translate(0 10)"><path fill="${C.cream}" d="${LEG_BASE}"/><path fill="${C.mint}" d="${LEG_SIGNAL}"/></g>`;
-  s += `<path d="M818 846 C 1000 846, 1120 700, 1210 560 S 1420 190, 1580 84" fill="none" stroke="${C.mint}" stroke-width="4" stroke-linecap="round"/>`;
-  for (const [cx, cy] of [[1050, 790], [1210, 560], [1400, 250]]) s += `<circle cx="${cx}" cy="${cy}" r="8" fill="${C.bg}" stroke="${C.mint}" stroke-width="3"/>`;
-  s += `<circle cx="1580" cy="84" r="80" fill="url(#mintglow)" opacity=".6"/>`;
-  return frame(s);
+  // float layer: the isotype's mint leg becomes the rising curve (real brand paths)
+  let float = `<g transform="translate(600 690) scale(1.25) translate(0 10)"><path fill="${C.cream}" d="${LEG_BASE}"/><path fill="${C.mint}" d="${LEG_SIGNAL}"/></g>`;
+  float += `<path d="M818 846 C 1000 846, 1120 700, 1210 560 S 1420 190, 1580 84" fill="none" stroke="${C.mint}" stroke-width="4" stroke-linecap="round"/>`;
+  for (const [cx, cy] of [[1050, 790], [1210, 560], [1400, 250]]) float += `<circle cx="${cx}" cy="${cy}" r="8" fill="${C.bg}" stroke="${C.mint}" stroke-width="3"/>`;
+  float += `<circle cx="1580" cy="84" r="80" fill="url(#mintglow)" opacity=".6"/>`;
+  return { base: s, float };
 }
 
 const scenes = [scenePantalla, sceneCalle, sceneLocal, sceneLectura, sceneCrecimiento];
@@ -356,11 +359,55 @@ const scenes = [scenePantalla, sceneCalle, sceneLocal, sceneLectura, sceneCrecim
 // 1600 x 1000 frame are transparent and blend into the Deep Black page.
 const FOCUS = [[1010, 470], [930, 500], [1020, 500], LECTURA.focus, [1000, 520]];
 const MOBILE_VIEW = FOCUS.map(([cx, cy]) => [Math.round(cx - 300), Math.round(cy - 320), 600, 1000]);
+// Scene 1: the phone is 540 units tall, so the default window put its top edge
+// under the header. Start the window higher so the whole phone clears it.
+MOBILE_VIEW[0][1] = 20;
+const DESKTOP_VIEW = [0, 0, 1600, 1000];
+
+// Zoom-through seams between consecutive scenes (scene units). The engine
+// (lib/scroll-world) turns them into transform + opacity only:
+//   dive: the camera flies into `at` (outgoing scene) and the next island grows out of it;
+//   rise: the room floor of the outgoing scene (`at`, `k` = room units / plan px) flattens into the plan;
+//   fold: the plan folds back in isometric onto the café roof of the incoming scene (`at`, `k`).
+const ROOM_C = [1010, 580]; // scene 3: centre of the 560 x 560 floor, P(280, 280, 0)
+const PLAN_C = [PLAN.x + PLAN.w / 2, PLAN.y + PLAN.h / 2]; // scene 4: centre of the plan
+const ROOF_C = [1070, 383]; // scene 5: top face of the café box, P(190, 155, 150)
+const SEAMS = [
+  { kind: "dive", at: [1010, 420] }, // 1 → 2: into the phone screen
+  { kind: "dive", at: [927, 461] }, // 2 → 3: through the café door, P(166, 250, 32)
+  { kind: "rise", at: ROOM_C, center: PLAN_C, k: [560 / PLAN.w, 560 / PLAN.h] }, // 3 → 4
+  { kind: "fold", at: ROOF_C, center: PLAN_C, k: [260 / PLAN.w, 210 / PLAN.h] }, // 4 → 5
+];
+
+// Composite (vignette, flattened): hero poster and the no-JS scene list.
+const composite = ([x, y, w, h], W, body) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${W}" height="${(W * h) / w}">${defs}<rect width="1600" height="1000" fill="url(#vig)"/>${body}</svg>`;
+// Layer (transparent, for the engine): the vignette moves to CSS behind the
+// scenes, and the window edges fade out in the image itself so a scaled-down
+// island never shows a hard rectangle while it grows out of the previous scene.
+function layer([x, y, w, h], W, body, [fx, fy]) {
+  const stops = (e) =>
+    `<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="${e}" stop-color="#fff"/><stop offset="${1 - e}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>`;
+  const m = (id, grad) =>
+    `<mask id="${id}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${grad})"/></mask>`;
+  const edge =
+    `<defs><linearGradient id="fadeX" x1="0" y1="0" x2="1" y2="0">${stops(fx)}</linearGradient>` +
+    `<linearGradient id="fadeY" x1="0" y1="0" x2="0" y2="1">${stops(fy)}</linearGradient>${m("mx", "fadeX")}${m("my", "fadeY")}</defs>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${W}" height="${(W * h) / w}">${defs}${edge}<g mask="url(#my)"><g mask="url(#mx)">${body}</g></g></svg>`;
+}
+
 scenes.forEach((fn, i) => {
-  const svg = fn();
-  writeFileSync(resolve(OUT, `scene-${i + 1}.svg`), svg);
-  const vb = MOBILE_VIEW[i].join(" ");
-  writeFileSync(resolve(OUT, `scene-${i + 1}-m.svg`), svg.replace('viewBox="0 0 1600 1000" width="1600" height="1000"', `viewBox="${vb}" width="600" height="1000"`));
+  const { base, float } = fn();
+  const n = i + 1;
+  const views = [["", DESKTOP_VIEW, 1600, [0.05, 0.07]], ["-m", MOBILE_VIEW[i], 600, [0.08, 0.06]]];
+  for (const [suffix, view, W, fade] of views) {
+    writeFileSync(resolve(OUT, `scene-${n}${suffix}.svg`), composite(view, W, base + float));
+    writeFileSync(resolve(OUT, `scene-${n}-base${suffix}.svg`), layer(view, W, base, fade));
+    if (float) writeFileSync(resolve(OUT, `scene-${n}-float${suffix}.svg`), layer(view, W, float, fade));
+  }
 });
-writeFileSync(resolve(root, "content/world.views.json"), JSON.stringify({ focus: FOCUS, mobileView: MOBILE_VIEW }, null, 2) + "\n");
+writeFileSync(
+  resolve(root, "content/world.views.json"),
+  JSON.stringify({ focus: FOCUS, mobileView: MOBILE_VIEW, desktopView: DESKTOP_VIEW, seams: SEAMS, hasFloat: scenes.map((fn) => !!fn().float) }) + "\n"
+);
 console.log("scenes written:", scenes.length);

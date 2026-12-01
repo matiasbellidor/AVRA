@@ -329,6 +329,11 @@ html:not(.intro-seen) .hero-leg-draw { animation-delay: 1100ms; }
   .hero-leg-draw { animation: none; stroke-dashoffset: 0; }
 }
 
+/* Draggable hero monogram (components/home/DragMark). */
+.drag-mark { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; }
+.drag-mark[data-dragging] { cursor: grabbing; }
+.drag-mark svg { -webkit-user-drag: none; }
+
 /* SCROLL indicator: 24 px line that runs three times, then rests (no endless loop). */
 .scroll-cue i {
   display: block;
@@ -369,12 +374,18 @@ html:not(.intro-seen) .hero-leg-draw { animation-delay: 1100ms; }
   --sw-font-body: var(--font-satoshi), system-ui, sans-serif;
 }
 .sw-root .sw-copy__num { font-family: var(--font-mono); }
+/* Stage A: the scene layers are transparent, so the vignette the stills used to
+   carry is drawn once behind them (same gradient as `vig` in scripts/scenes.mjs). */
+.sw-root .sw-sky { background: radial-gradient(70% 70% at 62% 52%, #14201b 0%, #0e1512 55%, var(--avra-deep-black) 100%); }
+.sw-root.sw-mobile .sw-sky { background: radial-gradient(95% 60% at 50% 34%, #14201b 0%, #0e1512 55%, var(--avra-deep-black) 100%); }
 /* Server-rendered scene list: visible without JS, read by screen readers with JS. */
 .world[data-ready="true"] .world__fallback {
   position: absolute !important;
   width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
 }
 .world:not([data-ready="true"]) .world__mount { display: none; }
+/* With JS the engine draws the scenes: the list's flattened stills would be ~125 KB nobody sees. */
+html.js .world__still img { display: none; }
 
 /* Skip link: first focusable element on every page. */
 .skip-link {
