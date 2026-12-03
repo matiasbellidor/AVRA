@@ -18,6 +18,9 @@ export default function BrandGrowthStory() {
           <Split id="historia-title" className="t-h2 mt-10 max-w-[17ch] lg:mt-14" delay={0.08}>
             Del local vacío al local lleno. <span className="em">Así lo hacemos.</span>
           </Split>
+          <p data-reveal style={{ "--d": "0.25s" } as React.CSSProperties} className="story__origin">
+            Antes trabajábamos para clientes de afuera. Hoy estamos en Argentina, con la misma vara, para negocios argentinos.
+          </p>
         </header>
 
         <StoryStage />

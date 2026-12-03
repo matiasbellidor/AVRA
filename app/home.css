@@ -257,6 +257,7 @@ html:not(.intro-seen) .hero { --hd: 820ms; } /* first visit: start while the int
     linear-gradient(180deg, var(--avra-paper), var(--avra-mist));
 }
 .story__head { margin-bottom: clamp(32px, 5vw, 64px); }
+.story__origin { margin-top: 20px; max-width: 52ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--avra-muted); }
 .sg-wrap { display: grid; gap: 20px; }
 @media (min-width: 900px) {
   .sg-wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 80px); align-items: center; }

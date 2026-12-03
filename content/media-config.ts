@@ -34,7 +34,7 @@ export const TIMING: Timing = { parallax: 0.1, stagger: 0.12, fade: 0.6 };
 
 export type DeviceMedia = {
   kind: "device";
-  /** tall screenshot (or frame sequence) of a live landing page, 900 px wide */
+  /** tall screenshot (or frame sequence) of a live landing page, 900 px wide; now the real Bellido Asesoramientos landing (the founder's brand) */
   src: string;
   width: number;
   height: number;
@@ -59,7 +59,7 @@ export const MEDIA_PILLARS: MediaPillarConfig[] = [
     id: "webs",
     title: "Webs y landings a medida",
     body: "Landing page o sitio corporativo, pensados para el celular con un objetivo claro: que te escriban, reserven o compren.",
-    media: { kind: "device", src: "/media/web-scroll.webp", width: 900, height: 2953, alt: "Una landing page de ejemplo recorriéndose de arriba hacia abajo dentro de una ventana de navegador", host: "salona.framer.website", scrollTo: "-74%" },
+    media: { kind: "device", src: "/media/web-scroll-bellido.webp", width: 900, height: 2881, alt: "La landing real de Bellido Asesoramientos recorriéndose de arriba hacia abajo dentro de una ventana de navegador", host: "matiasbellido.vercel.app", scrollTo: "-75%" },
   },
   {
     id: "redes",
