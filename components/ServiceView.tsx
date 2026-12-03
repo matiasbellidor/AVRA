@@ -10,7 +10,6 @@ import SceneFigure from "@/components/SceneFigure";
 // Each service is illustrated by the journey scene where it acts.
 const SCENE_FOR: Record<Service["slug"], number> = { "digital-experience": 0, "growth-marketing": 1, "vision-intelligence": 3 };
 import { SERVICES, VISION_PRINCIPLES, getService, type Service } from "@/content/services";
-import { ph } from "@/content/placeholders";
 
 export function serviceMetadata(slug: Service["slug"]): Metadata {
   const s = getService(slug)!;
@@ -37,10 +36,10 @@ export default function ServiceView({ slug }: { slug: Service["slug"] }) {
         lead={<p>{s.value}</p>}
         visual={<SceneFigure index={SCENE_FOR[s.slug]} />}
       >
-        <p className="mt-6 max-w-[60ch] text-muted-dark">{s.intro}</p>
+        <p className="mt-6 max-w-[60ch] text-muted">{s.intro}</p>
         {s.seal && (
-          <p className="mt-8 inline-flex items-center gap-2 rounded-[6px] bg-mint/10 px-3 py-1.5 font-mono text-[12px] tracking-[.12em] text-mint">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-mint" />
+          <p className="mt-8 inline-flex items-center gap-2 rounded-full bg-mint-deep/10 px-3.5 py-1.5 font-mono text-[12px] tracking-[.12em] text-mint-ink">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-mint-deep" />
             {s.seal}
           </p>
         )}
@@ -75,7 +74,7 @@ export default function ServiceView({ slug }: { slug: Service["slug"] }) {
             <p className="t-label eyebrow-rule text-muted">Para quién</p>
             <ul className="mt-8 space-y-4">
               {s.forWho.map((x) => (
-                <li key={x} className="flex gap-4 rounded-[14px] bg-surface-light p-5">
+                <li key={x} className="card-lit flex gap-4 p-5">
                   <span aria-hidden="true" className="mt-[9px] size-2 shrink-0 rounded-full bg-mint-deep" />
                   {x}
                 </li>
@@ -86,10 +85,10 @@ export default function ServiceView({ slug }: { slug: Service["slug"] }) {
       </section>
 
       {isVision && (
-        <section className="on-dark section-pad" aria-labelledby="privacidad-vision">
+        <section className="on-light bg-mist section-pad" aria-labelledby="privacidad-vision">
           <div className="wrap grid gap-12 lg:grid-cols-12">
             <Reveal className="lg:col-span-5">
-              <p className="t-label eyebrow-rule text-muted-dark">Privacidad por diseño</p>
+              <p className="t-label eyebrow-rule text-muted">Privacidad por diseño</p>
               <h2 id="privacidad-vision" className="t-h2 mt-5">
                 Medir sin <span className="em">vigilar.</span>
               </h2>
@@ -97,51 +96,43 @@ export default function ServiceView({ slug }: { slug: Service["slug"] }) {
                 {VISION_PRINCIPLES.map((p) => (
                   <li key={p.title}>
                     <p className="font-bold">{p.title}.</p>
-                    <p className="mt-1 text-muted-dark">{p.text}</p>
+                    <p className="mt-1 text-muted">{p.text}</p>
                   </li>
                 ))}
                 <li>
-                  <p className="font-bold">Retención mínima.</p>
-                  <p className="mt-1 text-muted-dark">
-                    <span className="ph">{ph("POLITICA_RETENCION")}</span>
-                  </p>
-                </li>
-                <li>
-                  <p className="font-bold">Marco legal.</p>
-                  <p className="mt-1 text-muted-dark">
-                    <span className="ph">{ph("MARCO_LEGAL_AAIP")}</span>
-                  </p>
+                  <p className="font-bold">Marco legal antes de instalar.</p>
+                  <p className="mt-1 text-muted">El cartel y el tratamiento de datos se validan con asesoramiento legal en cada local.</p>
                 </li>
               </ul>
             </Reveal>
             <Reveal className="lg:col-span-7" delay={0.08}>
               <VisionOverlay />
-              <p className="mt-6 text-[15px] text-muted-dark">
-                Puesta en marcha: relevamiento del local, instalación y tablero. Plazo: <span className="ph">{ph("PLAZO_VISION")}</span> desde la aprobación.
+              <p className="mt-6 text-[15px] text-muted">
+                Puesta en marcha: relevamiento del local, instalación y tablero. El plazo se fija después de visitar el local.
               </p>
             </Reveal>
           </div>
         </section>
       )}
 
-      <section className={`${isVision ? "on-light" : "on-dark"} section-pad`} aria-labelledby="contratar">
+      <section className={`on-light section-pad ${isVision ? "" : "bg-mist"}`} aria-labelledby="contratar">
         <div className="wrap">
           <Reveal>
-            <p className={`t-label eyebrow-rule ${isVision ? "text-muted" : "text-muted-dark"}`}>Cómo se contrata</p>
+            <p className="t-label eyebrow-rule text-muted">Cómo se contrata</p>
             <h2 id="contratar" className="t-h2 mt-5">
               Alcance y precio, <span className="em">por escrito.</span>
             </h2>
           </Reveal>
           <ul className={`mt-12 grid gap-4 ${s.howToHire.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
             {s.howToHire.map((h, i) => (
-              <Reveal as="li" key={h.title} delay={i * 0.06} className={`rounded-[20px] border p-7 ${isVision ? "border-line bg-cream" : "border-line-dark"}`}>
+              <Reveal as="li" key={h.title} delay={i * 0.06} className="card-lit p-7">
                 <h3 className="t-h3">{h.title}</h3>
-                <p className={`mt-3 ${isVision ? "text-muted" : "text-muted-dark"}`}>{h.text}</p>
+                <p className="mt-3 text-muted">{h.text}</p>
               </Reveal>
             ))}
           </ul>
-          <p className={`mt-8 text-[15px] ${isVision ? "text-muted" : "text-muted-dark"}`}>
-            Precios en USD, sin IVA, pagaderos en pesos al tipo de cambio <span className="ph">{ph("TIPO_CAMBIO_REFERENCIA")}</span> del día de pago.{" "}
+          <p className="mt-8 text-[15px] text-muted">
+            Precios en USD, sin IVA, pagaderos en pesos al tipo de cambio del día de pago.{" "}
             <Link href="/planes" className="link">
               Ver todos los planes
             </Link>
@@ -158,13 +149,13 @@ export default function ServiceView({ slug }: { slug: Service["slug"] }) {
           <ul className="mt-6 grid gap-4 md:grid-cols-2">
             {others.map((o) => (
               <li key={o.slug}>
-                <Link href={`/servicios/${o.slug}`} className="lift group flex items-center justify-between gap-6 rounded-[20px] bg-surface-light p-7">
+                <Link href={`/servicios/${o.slug}`} className="card-lit lift group flex items-center justify-between gap-6 p-7">
                   <span>
                     <span className="font-mono text-[13px] text-mint-deep">{o.n}</span>
                     <span className="t-h3 mt-2 block">{o.name}</span>
                     <span className="mt-1 block text-muted">{o.value}</span>
                   </span>
-                  <span aria-hidden="true" className="text-[24px] transition-transform group-hover:translate-x-1">
+                  <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-[18px] text-cream transition-[transform,background-color] duration-300 group-hover:translate-x-1 group-hover:bg-mint-deep">
                     →
                   </span>
                 </Link>

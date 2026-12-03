@@ -17,7 +17,7 @@ const NBSP = String.fromCharCode(160);
 export default function VisionOverlay({ className = "" }: { className?: string }) {
   const chartX = 40, chartY = 150, chartW = 470, chartH = 200, bw = chartW / HOURS.length;
   return (
-    <figure data-reveal className={`vo overflow-hidden rounded-[20px] border border-line-dark bg-ink text-cream ${className}`}>
+    <figure data-reveal className={`vo overflow-hidden rounded-[22px] bg-ink text-cream shadow-[0_40px_80px_-40px_rgba(0,60,30,.55)] ${className}`}>
       <svg
         viewBox="0 0 760 460"
         role="img"

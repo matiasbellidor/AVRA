@@ -1,17 +1,24 @@
-import ScrollWorld from "../ScrollWorld";
+import Journey3D from "./Journey3D";
 import { WORLD_SECTIONS } from "@/content/world.config";
+import Split from "../fx/Split";
+import SheetBar from "../SheetBar";
 
-// The journey. The five scenes are server-rendered as an ordered list (SEO,
-// screen readers, no-JS). With JS the scroll-world engine mounts and the list
-// becomes visually hidden; its copy layer is aria-hidden, so nothing is read twice.
-// The list's images only load without JS (`html.js` hides them before the first
-// paint, see globals.css); the description stays on the role="img" wrapper.
+// The journey. The five scenes are server-rendered as an ordered list (SEO, screen readers, no-JS,
+// reduced motion, no WebGL). Where the 3D can run, components/home/Journey3D swaps the list for a
+// scroll-driven camera through a modelled café; its copy layer is aria-hidden, so nothing is read
+// twice. The list's images are skipped while the 3D is on (globals.css).
 export default function World() {
   return (
-    <section id="recorrido" className="world on-dark relative" aria-labelledby="recorrido-title">
-      <h2 id="recorrido-title" className="sr-only-soft">
-        Del clic al cliente, en cinco escenas
-      </h2>
+    <section id="recorrido" className="world sheet on-dark relative" aria-labelledby="recorrido-title">
+      <div className="wrap world__head">
+        <SheetBar n="02" label="Recorrido" meta="Web → calle → local → resultados" />
+        <Split id="recorrido-title" className="t-h2 mt-10 max-w-[18ch] lg:mt-14" delay={0.08}>
+          Del clic al cliente. <span className="em">Así trabaja todo junto.</span>
+        </Split>
+        <p data-reveal style={{ "--d": "0.3s" } as React.CSSProperties} className="t-lead mt-6 max-w-[54ch] text-muted-dark">
+          Bajá despacio: tu web y tus redes traen a la persona, Google la lleva a la puerta, y los números te dicen qué funcionó.
+        </p>
+      </div>
       <ol className="world__fallback wrap grid gap-16 py-24">
         {WORLD_SECTIONS.map((s, i) => (
           <li key={s.id} className="grid items-center gap-8 md:grid-cols-2">
@@ -29,7 +36,7 @@ export default function World() {
           </li>
         ))}
       </ol>
-      <ScrollWorld />
+      <Journey3D beats={WORLD_SECTIONS.map(({ label, eyebrow, title, body, tags }) => ({ label, eyebrow, title, body, tags }))} />
     </section>
   );
 }

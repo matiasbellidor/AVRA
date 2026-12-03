@@ -1,5 +1,4 @@
 // Questions from AVRA's commercial proposal (1/12/2026): real objections, not template FAQ.
-import { ph } from "./placeholders";
 import { usd } from "@/lib/format";
 
 const NBSP = String.fromCharCode(160); // keeps "50 %" on one line
@@ -7,7 +6,7 @@ const NBSP = String.fromCharCode(160); // keeps "50 %" on one line
 export const FAQ = [
   {
     q: "¿Qué hace AVRA exactamente?",
-    a: "Diseñamos y desarrollamos tu presencia digital (webs, landing pages, SEO), la hacemos crecer con redes, contenido y campañas y, si tenés un local físico, medimos de forma anónima cómo lo usa la gente.",
+    a: "Hacemos sitios corporativos, landing pages y crecimiento en redes, y a todo le sumamos medición con datos y KPIs: consultas, ventas y costo por cliente. Si tenés un local físico, también podemos medir de forma anónima cómo lo usa la gente.",
   },
   {
     q: "¿Tengo que contratar los tres servicios?",
@@ -23,7 +22,7 @@ export const FAQ = [
   },
   {
     q: "¿Cómo se paga si estoy en pesos?",
-    a: `Los precios están en dólares y se pagan en pesos al tipo de cambio ${ph("TIPO_CAMBIO_REFERENCIA")} del día de pago. Proyectos: 50${NBSP}% al inicio y 50${NBSP}% al lanzamiento.`,
+    a: `Los precios están en dólares y se pagan en pesos al tipo de cambio del día de pago. Proyectos: 50${NBSP}% al inicio y 50${NBSP}% al lanzamiento.`,
   },
   {
     q: "¿La web va a ser mía?",
@@ -47,11 +46,11 @@ export const FAQ = [
   },
   {
     q: "¿Es legal medir a los clientes con cámaras?",
-    a: `El sistema se diseña para no tratar datos que identifiquen a personas y se acompaña con cartelería informativa en el local. El marco aplicable se valida en cada caso: ${ph("MARCO_LEGAL_AAIP")}.`,
+    a: `El sistema se diseña para no tratar datos que identifiquen a personas y se acompaña con cartelería informativa en el local. El marco aplicable se valida con asesoramiento legal en cada caso, antes de instalar.`,
   },
   {
     q: "¿Necesito cámaras nuevas?",
-    a: `Depende de las que tengas. Lo definimos en el relevamiento: ${ph("CAMARAS_EXISTENTES_O_NUEVAS")}.`,
+    a: "Depende de las que tengas. Lo definimos en la visita al local: si sirven, se usan; si no, te decimos qué hace falta antes de cotizar.",
   },
   {
     q: "¿Qué pasa después del lanzamiento?",
@@ -59,6 +58,6 @@ export const FAQ = [
   },
   {
     q: "¿Trabajan en todo el país?",
-    a: `Sí, en toda Argentina (${ph("CIUDADES_FOCO")}). Digital Experience y Growth & Marketing funcionan en remoto; Vision Intelligence requiere una visita al local.`,
+    a: `Sí, en toda Argentina. Digital Experience y Growth & Marketing funcionan en remoto; Vision Intelligence requiere una visita al local.`,
   },
 ];

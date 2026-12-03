@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
-import { SITE } from "@/content/site";
-import { ph } from "@/content/placeholders";
+import { SITE, waLink } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Privacidad",
@@ -12,7 +11,7 @@ export const metadata: Metadata = {
 
 // Provisional policy: the legal framework and retention policy are still open
 // ([MARCO_LEGAL_AAIP], [POLITICA_RETENCION]); this page says so.
-const deleteHref = `https://wa.me/5491168300606?text=${encodeURIComponent("Hola AVRA, quiero que borren mis datos personales.")}`;
+const deleteHref = waLink("Hola AVRA, quiero que borren mis datos personales.");
 
 function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -36,14 +35,17 @@ export default function PrivacidadPage() {
       />
       <div className="on-light pb-24 pt-6">
         <div className="wrap max-w-[900px]">
-          <p className="rounded-[14px] border border-dashed border-ink/30 p-5 text-[15px]">
-            Esta política está en revisión legal. Marco aplicable: <span className="ph">{ph("MARCO_LEGAL_AAIP")}</span>. Retención:{" "}
-            <span className="ph">{ph("POLITICA_RETENCION")}</span>.
+          <p className="border-2 border-ink p-5 text-[15px]">
+            Esta política está en revisión legal. Si algo cambia, lo publicamos en esta página con la fecha de la actualización.
           </p>
 
           <Block id="responsable" title="Quién es responsable">
             <p>
-              AVRA, estudio de marketing y tecnología, Argentina. Contacto: WhatsApp {SITE.whatsapp.display} o <span className="ph">{ph("EMAIL_CONTACTO")}</span>.
+              AVRA, estudio de marketing y tecnología, Argentina. Contacto: WhatsApp {SITE.whatsapp.display} o{" "}
+              <a href={`mailto:${SITE.email}`} className="link">
+                {SITE.email}
+              </a>
+              .
             </p>
           </Block>
 
@@ -55,13 +57,14 @@ export default function PrivacidadPage() {
           <Block id="uso" title="Para qué los usamos">
             <p>Para responder tu consulta y, si avanzamos, preparar una propuesta. No te sumamos a listas de envío ni compartimos tus datos con terceros para publicidad.</p>
             <p>
-              El formulario envía los datos a <span className="ph">{ph("DESTINO_FORM")}</span>, que los procesa solo para que podamos leerlos.
+              El formulario envía los datos a la herramienta que usamos para recibir consultas, que los procesa solo para que podamos leerlos.
             </p>
           </Block>
 
           <Block id="tiempo" title="Cuánto tiempo los guardamos">
             <p>
-              El tiempo necesario para responderte y, si trabajamos juntos, para la relación comercial: <span className="ph">{ph("POLITICA_RETENCION")}</span>.
+              El tiempo necesario para responderte y, si trabajamos juntos, el que pida la relación comercial y la ley. Podés pedirnos que los borremos
+              cuando quieras.
             </p>
           </Block>
 
@@ -89,7 +92,7 @@ export default function PrivacidadPage() {
 
           <Block id="cookies" title="Cookies y medición del sitio">
             <p>
-              Hoy el sitio no usa cookies de analítica ni de publicidad. Cuando sumemos una herramienta de medición (<span className="ph">{ph("ANALYTICS")}</span>) y esa
+              Hoy el sitio no usa cookies de analítica ni de publicidad. Cuando sumemos una herramienta de medición y esa
               herramienta use cookies, te vamos a pedir permiso antes de activarla.
             </p>
           </Block>
@@ -103,9 +106,7 @@ export default function PrivacidadPage() {
               <li>Los datos de Vision Intelligence son del cliente; AVRA los procesa solo para generar las métricas acordadas.</li>
               <li>Todo lo que mostramos en este sitio es una simulación con IDs ficticios, nunca imágenes de cámaras reales.</li>
             </ul>
-            <p>
-              Retención: <span className="ph">{ph("POLITICA_RETENCION")}</span>. Marco legal y cartelería: <span className="ph">{ph("MARCO_LEGAL_AAIP")}</span>.
-            </p>
+            <p>El marco legal y el texto del cartel se validan con asesoramiento legal en cada local, antes de instalar nada.</p>
           </Block>
 
           <Block id="cambios" title="Cambios">

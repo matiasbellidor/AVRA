@@ -5,7 +5,6 @@ import Faq from "@/components/Faq";
 import CtaBand from "@/components/CtaBand";
 import Reveal from "@/components/Reveal";
 import { A_LA_CARTE, NOT_INCLUDED, PRICE_NOTE } from "@/content/plans";
-import { ph } from "@/content/placeholders";
 
 export const metadata: Metadata = {
   title: "Planes",
@@ -17,17 +16,16 @@ export default function PlanesPage() {
   return (
     <>
       <PageHero crumbs={[{ label: "Planes" }]} eyebrow="Planes" title="Tres formas" em="de empezar." lead={<p>{PRICE_NOTE}</p>}>
-        <p className="mt-4 max-w-[60ch] text-muted-dark">
-          Precios en USD, sin IVA <span className="ph">{ph("CONFIRMAR_IVA")}</span>, pagaderos en pesos al tipo de cambio{" "}
-          <span className="ph">{ph("TIPO_CAMBIO_REFERENCIA")}</span> del día de pago.
+        <p className="mt-4 max-w-[60ch] text-muted">
+          Precios en USD, sin IVA, pagaderos en pesos al tipo de cambio del día de pago.
         </p>
       </PageHero>
 
-      <section className="on-dark pb-24" aria-label="Comparación de planes">
+      <section className="on-light bg-mist pb-24" aria-label="Comparación de planes">
         <div className="wrap">
           <PlanTable />
-          <p className="mt-6 text-[15px] text-muted-dark">
-            Agenda o reservas del plan Negocio: integramos el sistema que uses, <span className="ph">{ph("SISTEMA_RESERVAS")}</span>.
+          <p className="mt-6 text-[15px] text-muted">
+            Agenda o reservas del plan Negocio: integramos el sistema que ya usás o te recomendamos uno en el diagnóstico.
           </p>
         </div>
       </section>
@@ -43,7 +41,7 @@ export default function PlanesPage() {
           </Reveal>
           <ul className="grid gap-4 lg:col-span-7">
             {A_LA_CARTE.map((x, i) => (
-              <Reveal as="li" key={x.name} delay={i * 0.05} className="rounded-[20px] bg-surface-light p-6 sm:p-7">
+              <Reveal as="li" key={x.name} delay={i * 0.05} className="card-lit p-6 sm:p-7">
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
                   <h3 className="text-[20px] font-bold">{x.name}</h3>
                   <p className="font-bold text-mint-deep">{x.price}</p>

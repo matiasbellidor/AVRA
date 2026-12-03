@@ -15,7 +15,7 @@ export default function SceneFigure({ index, className = "" }: { index: number; 
   const fy = s.focus[1];
   const transform = `scale(${zoom}) translate(${(50 - fx).toFixed(1)}%, ${(50 - fy).toFixed(1)}%)`;
   return (
-    <figure className={`relative overflow-hidden rounded-[20px] border border-line-dark ${className}`}>
+    <figure className={`relative overflow-hidden rounded-[28px] bg-ink shadow-[0_50px_90px_-50px_rgba(0,60,30,.6)] ${className}`}>
       <div className="relative aspect-[4/3] overflow-hidden">
         <div className="absolute inset-0" style={{ transform }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

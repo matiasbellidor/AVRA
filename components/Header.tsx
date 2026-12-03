@@ -10,23 +10,6 @@ import WhatsAppLogo from "./WhatsAppLogo";
 import MotionProvider from "./MotionProvider";
 import { NAV, SERVICE_LINKS, SITE } from "@/content/site";
 
-function LocalClock() {
-  const [now, setNow] = useState<string | null>(null);
-  useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("es-AR", { hour: "2-digit", minute: "2-digit", timeZone: SITE.timeZone, hour12: false });
-    const tick = () => setNow(fmt.format(new Date()));
-    tick();
-    const id = setInterval(tick, 15_000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <span className="hidden xl:flex flex-col leading-tight text-[12px] text-muted-dark" aria-hidden={now ? undefined : true}>
-      <span className="text-cream font-medium">{SITE.country}</span>
-      <span className="font-mono">{now ?? "--:--"} ART</span>
-    </span>
-  );
-}
-
 export default function Header() {
   const pathname = usePathname();
   const [svcOpen, setSvcOpen] = useState(false);
@@ -108,15 +91,15 @@ export default function Header() {
 
   return (
     <MotionProvider>
-    <header className="fixed inset-x-0 top-0 z-50 text-cream">
-      <div className="absolute inset-0 border-b border-line-dark bg-ink" aria-hidden="true" />
+    <header className="site-header on-light fixed inset-x-0 top-0 z-50 bg-transparent text-ink">
+      <div className="site-header__glass absolute inset-0" aria-hidden="true" />
       <div className="wrap relative flex h-[var(--header-h)] items-center justify-between gap-6">
         <Link href="/" className="flex items-center rounded-md" aria-label="AVRA, ir al inicio">
-          <Lockup tone="dark" className="h-[26px] w-auto" />
+          <Lockup tone="light" className="h-[26px] w-auto" />
         </Link>
 
         <nav aria-label="Principal" className="hidden lg:block">
-          <ul className="flex items-center gap-1 rounded-full border border-line-dark bg-surface-dark/70 p-1">
+          <ul className="nav-pill flex items-center gap-0.5 p-1">
             <li>
               <div
                 ref={svcRef}
@@ -144,7 +127,7 @@ export default function Header() {
                       setSvcOpen(true);
                     }
                   }}
-                  className={`flex min-h-10 items-center gap-2 rounded-full px-4 text-[15px] font-medium transition-colors hover:bg-cream/10 ${pathname.startsWith("/servicios") ? "bg-cream/10" : ""}`}
+                  className={`nav-pill__item flex min-h-10 items-center gap-2 px-4 text-[15px] font-medium ${pathname.startsWith("/servicios") ? "is-current" : ""}`}
                 >
                   Servicios
                   <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" className={`transition-transform ${svcOpen ? "rotate-180" : ""}`}>
@@ -161,18 +144,18 @@ export default function Header() {
                       transition={{ duration: 0.18 }}
                       className="absolute left-0 top-full pt-3"
                     >
-                      <ul className="w-[340px] rounded-[20px] border border-line-dark bg-ink p-2 shadow-[0_24px_60px_rgba(0,0,0,.45)]">
+                      <ul className="nav-drop w-[360px] p-2">
                         {SERVICE_LINKS.map((s) => (
                           <li key={s.href}>
                             <Link
                               href={s.href}
-                              className="group flex items-baseline gap-4 rounded-[14px] px-4 py-3 hover:bg-cream/[.06]"
+                              className="nav-drop__item group flex items-baseline gap-4 px-4 py-3"
                               aria-current={pathname === s.href ? "page" : undefined}
                             >
-                              <span className="font-mono text-[12px] text-mint">{s.n}</span>
+                              <span className="nav-drop__n font-mono text-[12px]">{s.n}</span>
                               <span>
                                 <span className="block font-bold">{s.name}</span>
-                                <span className="block text-[14px] text-muted-dark">{s.hint}</span>
+                                <span className="block text-[14px] text-muted">{s.hint}</span>
                               </span>
                             </Link>
                           </li>
@@ -188,7 +171,7 @@ export default function Header() {
                 <Link
                   href={n.href}
                   aria-current={isActive(n.href) ? "page" : undefined}
-                  className={`flex min-h-10 items-center rounded-full px-4 text-[15px] font-medium transition-colors hover:bg-cream/10 ${isActive(n.href) ? "bg-cream/10" : ""}`}
+                  className={`nav-pill__item flex min-h-10 items-center px-4 text-[15px] font-medium ${isActive(n.href) ? "is-current" : ""}`}
                 >
                   {n.label}
                 </Link>
@@ -198,14 +181,20 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-5">
-          <LocalClock />
-          <Link href="/contacto" className="btn btn-primary hidden sm:inline-flex min-h-11 px-5 text-[15px]" data-cta="Hablemos" data-where="header">
-            Hablemos
-          </Link>
+          <a
+            href={SITE.diagnosis.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary hidden sm:inline-flex min-h-11 px-5 text-[15px]"
+            data-cta={SITE.diagnosis.short}
+            data-where="header"
+          >
+            {SITE.diagnosis.short}
+          </a>
           <button
             ref={menuBtn}
             type="button"
-            className="lg:hidden flex min-h-11 items-center gap-3 rounded-full border border-line-dark px-4 font-medium"
+            className="nav-burger lg:hidden flex min-h-11 items-center gap-3 px-5 font-medium"
             aria-expanded={menuOpen}
             aria-controls={menuId}
             onClick={() => setMenuOpen((v) => !v)}
@@ -231,11 +220,11 @@ export default function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="lg:hidden fixed inset-x-0 bottom-0 top-[var(--header-h)] overflow-y-auto bg-ink"
+            className="nav-sheet lg:hidden fixed inset-x-0 bottom-0 top-[var(--header-h)] overflow-y-auto"
           >
             <nav aria-label="Menú móvil" className="wrap flex min-h-full flex-col gap-10 py-10">
               <div>
-                <p className="t-label text-muted-dark">Servicios</p>
+                <p className="t-label text-muted">Servicios</p>
                 <ul className="mt-4 space-y-1">
                   {SERVICE_LINKS.map((s, i) => (
                     <li key={s.href}>
@@ -244,14 +233,14 @@ export default function Header() {
                         href={s.href}
                         className="flex items-baseline gap-4 py-2 text-[clamp(26px,7vw,40px)] font-bold leading-tight"
                       >
-                        <span className="font-mono text-[13px] font-normal text-mint">{s.n}</span>
+                        <span className="font-mono text-[13px] font-normal text-mint-deep">{s.n}</span>
                         {s.name}
                       </Link>
                     </li>
                   ))}
                 </ul>
               </div>
-              <ul className="space-y-1 border-t border-line-dark pt-8">
+              <ul className="space-y-1 border-t border-line pt-8">
                 {NAV.map((n) => (
                   <li key={n.href}>
                     <Link href={n.href} onClick={() => setMenuOpen(false)} className="block py-2 text-[clamp(22px,6vw,32px)] font-bold">
@@ -261,9 +250,9 @@ export default function Header() {
                 ))}
               </ul>
               <div className="mt-auto flex flex-col gap-3 sm:flex-row">
-                <Link href="/contacto" className="btn btn-primary" data-cta="Hablemos de tu negocio" data-where="menu">
-                  Hablemos de tu negocio
-                </Link>
+                <a href={SITE.diagnosis.href} target="_blank" rel="noopener noreferrer" className="btn btn-primary" data-cta={SITE.diagnosis.short} data-where="menu">
+                  {SITE.diagnosis.label}
+                </a>
                 <a href={SITE.whatsapp.href} target="_blank" rel="noopener noreferrer" className="wa-pill" data-where="menu">
                   <WhatsAppLogo size={28} />
                   <span className="wa-pill__txt">Escribinos por WhatsApp</span>

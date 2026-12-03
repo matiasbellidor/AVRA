@@ -48,8 +48,15 @@ fs.mkdirSync(OUT, { recursive: true });
           const inline = el.tagName === "A" && getComputedStyle(el).display === "inline"; // links inside running text
           return !inline && (b.width < 24 || b.height < 24);
         }).slice(0, 4).map((el) => `${el.tagName.toLowerCase()}:${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 20)}`);
-        return { overflow: document.documentElement.scrollWidth - vw, wide, small };
+        // Controls cut by the screen edge count even when a parent clips them (a clipped CTA is still cut for the person).
+        const cut = [...document.querySelectorAll("a[href], button")].filter((el) => {
+          const b = el.getBoundingClientRect();
+          if (b.width === 0 || el.closest("[aria-hidden='true'], [data-carousel], .marquee, .sw-root")) return false;
+          return b.right > vw + 1 || b.left < -1;
+        }).slice(0, 4).map((el) => `${el.tagName.toLowerCase()}:${(el.textContent || "").trim().slice(0, 24)}`);
+        return { overflow: document.documentElement.scrollWidth - vw, wide, small, cut };
       });
+      if (r.cut.length) r.wide.push(...r.cut.map((c) => "cut " + c));
       const bad = r.overflow > 0 || r.wide.length || r.small.length;
       if (bad) problems++;
       console.log(`${bad ? "FAIL" : "ok  "} ${String(w).padStart(4)} ${p.padEnd(32)} overflow=${r.overflow} ${r.wide.length ? "wide=" + r.wide.join(",") : ""} ${r.small.length ? "small=" + r.small.join(",") : ""}`);
@@ -67,11 +74,16 @@ fs.mkdirSync(OUT, { recursive: true });
       const name = (p === "/" ? "home" : p.slice(1).replace(/\//g, "-")) + `-${w}x${hgt}.png`;
       await page.screenshot({ path: path.join(OUT, name), timeout: 40000 });
       if (p === "/") {
-        // Hero is 1 viewport tall; scene 2 peaks at 1.875 vh into the journey, scene 4 at 4.3 vh.
-        for (const [k, f] of [[2, 2.9], [4, 5.3]]) {
-          await page.evaluate((ff) => scrollTo(0, Math.round(innerHeight * ff)), f);
+        // The growth story (stage and card), the pillars one row at a time (on touch screens each
+        // image plays once in view) and the price cards.
+        for (const sel of ["#historia .sg-wrap", "#servicio-webs", "#servicio-redes", "#servicio-tablero", "#inversion .pc-wrap"]) {
+          await page.evaluate((s) => {
+            const el = document.querySelector(s);
+            const r = el.getBoundingClientRect();
+            scrollTo({ top: Math.round(r.top + scrollY - 90), behavior: "instant" });
+          }, sel);
           await page.waitForTimeout(700);
-          await page.screenshot({ path: path.join(OUT, `home-escena-${k}-${w}x${hgt}.png`), timeout: 40000 });
+          await page.screenshot({ path: path.join(OUT, `home-${sel.replace(/[^a-z]+/gi, "-")}-${w}x${hgt}.png`), timeout: 40000 });
         }
       }
     }

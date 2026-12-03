@@ -4,9 +4,11 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
+import MobileBar from "@/components/MobileBar";
 import BrandIntro from "@/components/BrandIntro";
 import AnalyticsListener from "@/components/AnalyticsListener";
 import RevealObserver from "@/components/RevealObserver";
+import PointerFX from "@/components/fx/PointerFX";
 import { SITE } from "@/content/site";
 
 // Satoshi (Indian Type Foundry via Fontshare, commercial licence confirmed by AVRA), self-hosted.
@@ -50,8 +52,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0F0D",
-  colorScheme: "light dark",
+  themeColor: "#FCFCFA",
+  colorScheme: "light",
 };
 
 const orgJsonLd = {
@@ -87,8 +89,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main id="contenido">{children}</main>
         <Footer />
         <WhatsAppFloat />
+        <MobileBar />
         <AnalyticsListener />
         <RevealObserver />
+        <PointerFX />
       </body>
     </html>
   );

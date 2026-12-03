@@ -5,7 +5,6 @@ import { startTransition, useActionState, useEffect, useId, useRef, useState } f
 import { sendLead } from "@/app/contacto/actions";
 import { NEEDS, validateLead, type FieldErrors, type LeadField, type LeadState } from "@/lib/lead";
 import { track } from "@/lib/analytics";
-import { ph } from "@/content/placeholders";
 import { SITE } from "@/content/site";
 import WhatsAppLogo from "./WhatsAppLogo";
 
@@ -123,9 +122,9 @@ export default function ContactForm({ variant = "full" }: { variant?: Variant })
 
   if (state.status === "success") {
     return (
-      <div ref={statusRef} tabIndex={-1} role="status" className="rounded-[20px] border border-mint p-8">
+      <div ref={statusRef} tabIndex={-1} role="status" className="card-lit p-8 ring-1 ring-[var(--accent)]">
         <p className="t-h3">
-          Listo. Te escribimos en menos de <span className="ph">{ph("SLA_RESPUESTA")}</span>.
+          Listo. Recibimos tu consulta y te escribimos por el medio que elegiste.
         </p>
         <p className="mt-3 opacity-80">Si es urgente, escribinos por WhatsApp al {SITE.whatsapp.display}.</p>
       </div>

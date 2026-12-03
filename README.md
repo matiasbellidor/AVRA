@@ -82,6 +82,57 @@ With reduced motion there are no transforms, only crossfades between stills.
 To switch to AI video clips, follow `docs/scenes/README.md` and add `clip` /
 connectors in `content/world.config.ts`; the engine then plays the clips instead.
 
+## Home photography
+
+```bash
+node scripts/photos.mjs   # assets/photos/src/*.jpg -> public/photos/*-<w>.(avif|webp)
+```
+
+Stand-in photos (CC0 Unsplash imports from Wikimedia Commons, listed in
+`assets/photos/CREDITS.md`) until AVRA has its own (`[BANCO_FOTOS]`). The script
+blurs legible shop signage, crops the service images to 4:5 (the HTML overlays
+are placed in % of that frame) and grades every photo with one duotone, Deep
+Black to Cream. Mint never goes into a photo: it is the colour of the data and
+action layers drawn on top. To swap a photo, replace the source file with the
+same name and re-run; if the framing changes, re-check the overlay positions in
+`components/home/ServiceVisual.tsx` (the mini landing over the phone in
+`landing`, the detection frames and tables over `vision`).
+
+## Services images and the steps numeral (Home, 2026-12-02 v3)
+
+- `components/home/Services.tsx` + `ServiceVisual.tsx`: five services, one image
+  each, each with its own effect (focus, tap, water, ASCII lens, vision frames).
+  With a mouse the effect plays while the pointer is over the image; on touch
+  screens it plays once when the image is in view. Reduced motion or no script:
+  the finished state, still.
+- `components/home/Steps.tsx` + `StepsMorph.tsx` + `lib/numeral-morph.ts`: three
+  panels (paper, ink, mist) and one pinned numeral that turns I → II → III through
+  a star of shards as each edge crosses it. White with `mix-blend-mode:
+  difference` on the absolute layer that holds the sticky numeral.
+
+## 3D isotype (footer)
+
+`components/Isotype3D.tsx` + `lib/isotype-3d.ts`: the two legs of the traced brand
+mark extruded with three.js, Cream + Mint (the isotype on dark), on a transparent
+canvas. Dragging turns it in every direction with inertia (touch too), the scroll
+nudges it and at rest it turns slowly. three.js is imported only when the footer
+is about to appear, never on Save-Data or 2G, and the loop only runs while the
+logo is on screen. Mount: about 0.25 s of main thread with a GPU.
+
+```bash
+BASE_URL=http://localhost:3101 PLAYWRIGHT_DIR=... node scripts/isotype-poster.cjs   # public/brand/isotype-3d.webp
+```
+
+The poster (transparent WebP, shown before the canvas is live and without WebGL)
+is rendered from the component itself in its starting pose. Restart `next start`
+after regenerating it: the production server only serves the `public/` files that
+existed when it started.
+
+A first version used the sketch-to-3d skill (the isotype drawing itself as a marker
+sketch). It was replaced because its look needs a light paper behind it, its player
+only turns around the vertical axis, and its start-up compiled shaders for a
+1.9 s long task on this PC.
+
 ## Analytics
 
 `lib/analytics.ts` pushes `cta_click`, `form_submit`, `whatsapp_click` and

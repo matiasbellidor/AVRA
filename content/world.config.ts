@@ -1,5 +1,9 @@
-// Journey config for components/ScrollWorld (scroll-world engine, architecture B:
-// Pantalla → Calle → Local → Lectura → Crecimiento).
+// Journey content (Pantalla → Calle → Local → Lectura → Crecimiento). Since 2026-12-02 the Home draws
+// it in 3D (components/home/Journey3D + lib/cafe-3d); `still` is the poster of each 3D beat, used by the
+// fallback list (no WebGL, reduced motion, no JS). The 2D layers and seams below belong to the previous
+// scroll-world engine (lib/scroll-world), kept in the repo but no longer mounted.
+//
+// Previous engine notes (architecture B):
 //
 // Zero-cost mode (master prompt §7, Stage A): the scenes are AVRA's own vector
 // dioramas (scripts/scenes.mjs), split into a transparent base layer and a float
@@ -77,60 +81,70 @@ const layers = (i: number) => {
 // Seams between consecutive scenes (length 4), see scripts/scenes.mjs.
 export const WORLD_SEAMS = views.seams as unknown as WorldSeam[];
 
+// The journey tells AVRA's offer in order (Matías, 2026-12-02): someone sees the café's website on
+// the phone, likes the product and taps "Cómo llegar"; the corporate site and Google make them find
+// the place, they walk in, the overhead view shows the line at the till (no detection overlay since
+// v4: Computer Vision is not part of the Home's pitch), and the KPIs say what worked, ending in
+// green candlesticks that climb. Generic "Tu local", never a real business.
 export const WORLD_SECTIONS: WorldSection[] = [
   {
     id: "pantalla",
-    label: "Pantalla",
-    eyebrow: "Pantalla",
-    title: "Todo empieza en el celular.",
-    body: "Tu cliente te busca, mira qué ofrecés y decide en segundos.",
-    tags: ["Digital Experience"],
+    label: "Tu web",
+    eyebrow: "Sitio + landing page",
+    title: "Ve tu web. Le gusta lo que vendés.",
+    body: "Alguien llega desde un Reel o desde Google, ve el producto y toca «Cómo llegar». Una página clara, un botón.",
+    tags: ["Landing page", "Crecimiento en redes"],
     ...layers(0),
-    alt: "Ilustración: un celular muestra la web de un café, con el botón de reservar y un mapa.",
+    still: "/world/beat-1.webp",
+    alt: "Escena 3D: una mano sostiene un celular con la web de un café; se ven unas medialunas, la persona toca «Cómo llegar» y se abre el mapa; detrás, la calle de noche.",
     zoom: 0.32, scroll: 1.3, linger: 0.3,
   },
   {
     id: "calle",
-    label: "Calle",
-    eyebrow: "Calle",
-    title: "Del clic a la puerta.",
-    body: "Una web rápida, bien posicionada y con contacto directo convierte interés en visita.",
-    tags: ["SEO local", "Growth & Marketing"],
+    label: "Google",
+    eyebrow: "Sitio corporativo + Google",
+    title: "Te buscan y te encuentran.",
+    body: "Tu sitio y tu ficha de Google muestran qué ofrecés, dónde estás y cómo llegar.",
+    tags: ["Sitio corporativo", "SEO local"],
     ...layers(1),
-    alt: "Ilustración: una calle con un café, una peluquería y una oficina; una ruta punteada lleva del celular a la puerta del café.",
+    still: "/world/beat-2.webp",
+    alt: "Escena 3D: la fachada del local de noche, con toldo a rayas, el pin del mapa encima y una clienta que camina hacia la puerta.",
     zoom: 0.3, scroll: 1.15, linger: 0.3,
   },
   {
     id: "local",
     label: "Local",
-    eyebrow: "Local",
-    title: "La experiencia sigue adentro.",
-    body: "Lo que pasa en tu local también es parte del marketing.",
-    tags: ["Atención", "Espera", "Mesas"],
+    eyebrow: "Del clic a la puerta",
+    title: "El clic termina en una visita.",
+    body: "La persona que te vio en el celular ahora está en tu local. Ese es el cliente que medimos.",
+    tags: ["Del clic al cliente"],
     ...layers(2),
-    alt: "Ilustración: el interior de un café con mostrador, fila en la caja y mesas ocupadas.",
+    still: "/world/beat-3.webp",
+    alt: "Escena 3D: el interior del local, con mesas ocupadas, el mostrador y tres personas en la fila de la caja.",
     zoom: 0.3, scroll: 1.15, linger: 0.3,
   },
   {
     id: "lectura",
-    label: "Lectura",
-    eyebrow: "Lectura · Simulación",
-    title: "Tu local, leído en datos.",
-    body: "Ocupación, espera y zonas. Sin caras, sin nombres. Simulación ilustrativa.",
-    tags: ["Vision Intelligence", "Anónimo"],
+    label: "Arriba",
+    eyebrow: "Del clic a la fila",
+    title: "La fila llega a la caja.",
+    body: "Visto desde arriba: la persona que te vio en el celular es una más de las que entran. Así se ve cuando tu web, tus redes y Google trabajan juntos.",
+    tags: ["Del clic al cliente"],
     ...layers(3),
-    alt: "Ilustración simulada: plano visto desde arriba del mismo local, con personas como puntos anónimos, marcos de detección con IDs ficticios y un mapa de calor por zonas.",
+    still: "/world/beat-4.webp",
+    alt: "Escena 3D: el mismo local visto desde arriba, sin techo, con las mesas ocupadas y la fila frente a la caja.",
     zoom: 0.16, scroll: 1.4, linger: 0.4,
   },
   {
     id: "crecimiento",
-    label: "Crecimiento",
-    eyebrow: "Crecimiento",
-    title: "Decidí con datos, crecé con hechos.",
-    body: "Conectamos lo digital con lo real para que cada acción se note en tu negocio.",
-    tags: ["Del clic al cliente"],
+    label: "KPIs",
+    eyebrow: "Datos y KPIs",
+    title: "Sabés qué te trae clientes.",
+    body: "Consultas, ventas y costo por cliente en un tablero. Con eso decidimos dónde poner la plata el mes que viene.",
+    tags: ["Datos y KPIs"],
     ...layers(4),
-    alt: "Ilustración: el mismo café con fila en la vereda y la curva del isotipo de AVRA que sube.",
+    still: "/world/beat-5.webp",
+    alt: "Escena 3D: vista aérea del local con fila en la vereda y nueve velas verdes, como las de un gráfico de bolsa, que suben en escalera desde la puerta.",
     zoom: 0.22, scroll: 1.3, linger: 0.3,
   },
 ];

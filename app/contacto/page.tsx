@@ -3,7 +3,6 @@ import PageHero from "@/components/PageHero";
 import ContactForm from "@/components/ContactForm";
 import WhatsAppLogo from "@/components/WhatsAppLogo";
 import { SITE } from "@/content/site";
-import { ph } from "@/content/placeholders";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -12,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const NEXT_STEPS = [
-  { t: "Te respondemos", d: <>En menos de <span className="ph">{ph("SLA_RESPUESTA")}</span>, por el medio que elijas.</> },
+  { t: "Te respondemos", d: "Por WhatsApp o por mail, el medio que elijas." },
   { t: "Diagnóstico", d: "Una reunión corta para entender tu negocio y lo que hoy te trae clientes." },
   { t: "Propuesta", d: "Alcance, plazo y precio por escrito, antes de empezar." },
 ];
@@ -33,7 +32,7 @@ export default function ContactoPage() {
             <ContactForm variant="full" />
           </div>
           <aside className="lg:col-span-4 lg:col-start-9" aria-label="Otras formas de contacto">
-            <div className="rounded-[20px] bg-surface-light p-7">
+            <div className="card-lit p-7">
               <p className="t-label text-muted">WhatsApp</p>
               <a href={SITE.whatsapp.href} target="_blank" rel="noopener noreferrer" className="wa-pill mt-4 w-full" data-where="contacto-aside">
                 <WhatsAppLogo size={28} />
@@ -42,7 +41,9 @@ export default function ContactoPage() {
               </a>
               <p className="t-label mt-8 text-muted">Email</p>
               <p className="mt-3">
-                <span className="ph">{ph("EMAIL_CONTACTO")}</span>
+                <a href={`mailto:${SITE.email}`} className="link break-all">
+                  {SITE.email}
+                </a>
               </p>
             </div>
             <ol className="mt-8 space-y-6">
