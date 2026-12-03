@@ -132,30 +132,51 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
       g.fillRect(420, 78 + i * 26, 60, 8);
     }
   });
+  // The street beat (2026-12-02 v5): two identical shops side by side, one with no website and one with.
+  const chip = (text: string, bg: string, fg: string, dot: string) =>
+    canvasTexture(THREE, 512, 128, (g) => {
+      g.fillStyle = bg;
+      g.beginPath(); g.roundRect(8, 16, 496, 96, 48); g.fill();
+      g.fillStyle = dot;
+      g.beginPath(); g.arc(64, 64, 14, 0, Math.PI * 2); g.fill();
+      g.fillStyle = fg;
+      g.font = `700 50px ${F}`;
+      g.textBaseline = "middle";
+      g.fillText(text, 94, 68);
+    });
+  const noWebTex = chip("Sin web", "#3a2523", "#f3d9d5", "#d9776c");
+  const webTex = chip("tulocal.com.ar", "#0b0f0d", "#f8f8f6", "#00e676");
+  disposables.push(noWebTex, webTex);
   // The first beat (Matías, 2026-12-02 v3: "una persona viendo su página web, se interesa en el
   // producto y entra al local"): a hand holds a phone with the café's own website. The page scrolls
   // from the product to the "Cómo llegar" button, the thumb taps it, the map opens, and the camera
   // goes through the screen to the street. The page is one tall texture seen through a window
   // (texture offset), so nothing is redrawn while it scrolls. Labelled EJEMPLO.
   const croissant = (g: CanvasRenderingContext2D, cx: number, cy: number, s: number) => {
-    // five lobes along a shallow arc, drawn from the tips in so the middle one sits on top
-    for (const k of [-1, 1, -0.5, 0.5, 0]) {
-      const r = 1 - Math.abs(k) * 0.42;
+    // seven puffed layers on a crescent, lit from the upper left (same drawing as components/home/Croissant)
+    const k = s / 62;
+    const L: [number, number, number, number, number][] = [
+      [-56, 22, 9, 12, -62], [56, 22, 9, 12, 62], [-42, 3, 13, 18, -45], [42, 3, 13, 18, 45],
+      [-25, -10, 16, 23, -24], [25, -10, 16, 23, 24], [0, -15, 19, 27, 0],
+    ];
+    g.save();
+    g.fillStyle = "rgba(70,35,10,0.28)";
+    g.beginPath(); g.ellipse(cx, cy + 40 * k, 62 * k, 6 * k, 0, 0, Math.PI * 2); g.fill();
+    for (const [x, y, rx, ry, r] of L) {
       g.save();
-      g.translate(cx + k * 1.15 * s, cy + k * k * 0.5 * s);
-      g.rotate(k * 0.55);
-      const lg = g.createLinearGradient(0, -0.7 * r * s, 0, 0.7 * r * s);
-      lg.addColorStop(0, "#f1bf72");
-      lg.addColorStop(1, "#b16f2b");
-      g.fillStyle = lg;
-      g.strokeStyle = "rgba(90,48,16,0.55)";
-      g.lineWidth = Math.max(1.5, s * 0.05);
-      g.beginPath();
-      g.ellipse(0, 0, 0.5 * r * s, 0.68 * r * s, 0, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
+      g.translate(cx + x * k, cy + y * k);
+      g.rotate((r * Math.PI) / 180);
+      const rg = g.createRadialGradient(-rx * k * 0.3, -ry * k * 0.45, 1, 0, 0, Math.max(rx, ry) * k * 1.15);
+      rg.addColorStop(0, "#ffe29a"); rg.addColorStop(0.38, "#eeb257"); rg.addColorStop(0.75, "#c27a2c"); rg.addColorStop(1, "#8a4a16");
+      g.fillStyle = rg;
+      g.strokeStyle = "rgba(110,55,14,0.65)";
+      g.lineWidth = Math.max(1, k * 1.1);
+      g.beginPath(); g.ellipse(0, 0, rx * k, ry * k, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = "rgba(255,244,200,0.55)";
+      g.beginPath(); g.ellipse(-rx * k * 0.28, -ry * k * 0.42, rx * k * 0.38, ry * k * 0.2, 0, 0, Math.PI * 2); g.fill();
       g.restore();
     }
+    g.restore();
   };
   const PAGE_H = 1520;
   const pageTex = canvasTexture(THREE, 360, PAGE_H, (g) => {
@@ -318,6 +339,8 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
     glass: basic(0x9dffcf, { transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide }),
   };
   disposables.push(M.floor, M.awning);
+  const noWebMat = basic(0xffffff, { map: noWebTex, transparent: true });
+  const webMat = basic(0xffffff, { map: webTex, transparent: true });
 
   // ── geometry bins (merged per material at the end) ─────────────────────────
   const bins = new Map<T.Material, T.BufferGeometry[]>();
@@ -381,7 +404,19 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
   box(M.nB, 9.4, 7, 10, 10.4, 0, -5.2);
   facadeWindows(5.7, 15.1, 4.6, 7, -0.2, 1);
   // ground floor shops of the neighbours: a lit window each, so the street reads as commercial
-  quad(M.winShop, 3.4, 1.8, -10.7, 1.6, -0.18);
+  const greyAwning = lam(0x6a766f);
+  // The shop next door, identical to the café on the outside but with no website: dark windows, a
+  // plain grey awning, and a tag that says so. The café gets the address of its site instead.
+  for (const sx of [-1, 1]) quad(M.winShop, 2.9, 2.2, -10.7 + sx * 2.85, 1.8, -0.18);
+  box(M.shade, 1.5, 2.5, 0.12, -10.7, 0, -0.16);
+  quad(M.sign, 2.8, 0.7, -10.7, 3.55, -0.16);
+  {
+    const g = new THREE.BoxGeometry(8.6, 0.06, 1.4);
+    g.rotateX(0.32);
+    g.translate(-10.7, 3.05, 0.66);
+    put(greyAwning, g);
+  }
+  quad(noWebMat, 2.6, 0.65, -10.7, 4.55, 0.3);
   quad(M.winDim, 3.2, 1.8, 10.4, 1.6, -0.18);
   box(M.nB, 12, 14, 9, -14, 0, 24);
   box(M.nA, 10, 10, 9, 0, 0, 24);
@@ -398,7 +433,7 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
     box(M.metal, 1.1, 0.08, 0.08, x - 0.5, 4.6, 3.5);
     ball(M.bulb, 0.16, x - 1, 4.55, 3.5, 8);
   }
-  for (const [x, z] of [[-18, 3.2], [16, 3.2], [-4, 15.2], [6, 15.2]]) {
+  for (const [x, z] of [[-18, 3.2], [16, 3.2], [-22, 15.2], [12, 15.2]]) {
     cyl(M.wood, 0.1, 0.14, 1.6, x, 0.12, z, 6);
     ball(M.leaf, 1.1, x, 2.4, z, 6);
     disc(M.blob, 1.1, x, 0.13, z);
@@ -423,6 +458,7 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
   box(M.wall, 1.5, H - 2.5, t, 0, 2.5, -t / 2);
   box(M.mint, 1.5, 0.02, 0.5, 0, 0.12, 0.15); // the threshold: where the click becomes a visit
   quad(M.sign, 2.8, 0.7, 0, 3.55, 0.02);
+  quad(webMat, 3.2, 0.8, 0, 4.55, 0.3); // the café's website, hanging over the door
   // awning: striped, slanted towards the street
   {
     const g = new THREE.BoxGeometry(10.2, 0.06, 1.5);
@@ -682,8 +718,10 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
   const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
   // client path: sidewalk → door → end of the queue
   const CLIENT: [number, number, number][] = [
-    [0.12, -9.5, 2.7],
-    [0.26, -1.2, 2.1],
+    [0.1, -18, 2.7],
+    [0.18, -10.7, 2.6],
+    [0.235, -4.5, 2.3],
+    [0.27, -0.8, 2.1],
     [0.3, 0, 0.6],
     [0.34, 0, -1.6],
     [0.4, 0.25, -3.75],
@@ -701,7 +739,7 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
     const last = CLIENT[CLIENT.length - 1];
     return { x: last[1], z: last[2], moving: false };
   };
-  people.push({ id: "Cliente", x: CLIENT[4][1], z: CLIENT[4][2], h: 1.72, role: "client" });
+  people.push({ id: "Cliente", x: CLIENT[6][1], z: CLIENT[6][2], h: 1.72, role: "client" });
 
   const update = (p: number, time: number) => {
     // phone: the page scrolls to the product and the button, the thumb taps "Cómo llegar", the map
@@ -751,7 +789,10 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
     // the client
     const c = clientAt(p);
     client.position.set(c.x, c.z > 0 ? 0.12 : 0.015, c.z);
-    client.rotation.y = c.moving ? Math.atan2(CLIENT[3][1] - c.x, CLIENT[3][2] - c.z) * 0.4 : Math.PI;
+    // she walks along the street (facing +x), glances at the shop with no website (turns towards it,
+    // unconvinced) and keeps going; at her own door she turns in
+    const glance = c.x > -13 && c.x < -8.5 ? 1 : 0;
+    client.rotation.y = !c.moving ? Math.PI : c.z < 1.9 ? Math.PI : glance ? Math.PI * 0.72 : Math.PI / 2;
     client.children[0].position.y = 0.7 + (c.moving ? Math.abs(Math.sin(time * 7)) * 0.04 : 0);
     // passers-by: walk on their own
     for (const w of passers) {

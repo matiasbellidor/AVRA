@@ -29,6 +29,8 @@ export const SITE = {
   // Matías in the redesign brief). The v4 brief asks for hola@avra.com.ar everywhere: check that the
   // mailbox exists before publishing (the old address is the fallback: change this one line).
   email: "hola@avra.com.ar",
+  // Form where people leave their details (Matías will send the link; until then it points to /contacto).
+  formUrl: "/contacto",
   country: "Argentina",
 } as const;
 

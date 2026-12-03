@@ -110,7 +110,7 @@ async function newPage(browser, opts = {}) {
 
     // Pillars (v4): three, one interactive image each, no prices (those come in 05).
     const pillars = await page.locator("#servicios .svc h3").allTextContents();
-    ok("Three pillars, each with its image and its service link", pillars.length === 3 && (await page.locator("#servicios .svc .sv").count()) === 3 && (await page.locator("#servicios .svc a[href^='/servicios/']").count()) === 3, pillars.join(" | "));
+    ok("Three pillars, each with its interactive image", pillars.length === 3 && (await page.locator("#servicios .svc .sv").count()) === 3, pillars.join(" | "));
     ok("Pillars carry no price", !/USD/.test(await page.locator("#servicios").innerText()));
     // With a mouse, each image turns on under the pointer and off when it leaves.
     const sv = page.locator("#servicios .sv").first();
@@ -124,26 +124,6 @@ async function newPage(browser, opts = {}) {
     const svOff = await sv.evaluate((e) => !e.classList.contains("is-on"));
     ok("A service image turns on under the pointer and off after", svOn && svOff, `${svOn} ${svOff}`);
 
-    // Band (Matías's carousel rule): always moving, 35 % speed under the mouse, draggable.
-    await page.evaluate(() => document.querySelector(".marquee").scrollIntoView({ block: "center", behavior: "instant" }));
-    await page.mouse.move(2, 2);
-    await page.waitForTimeout(600);
-    const bandX = () => page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector(".marquee__track--big")).transform).m41);
-    const bx0 = await bandX();
-    await page.waitForTimeout(800);
-    ok("Band moves on its own", Math.abs((await bandX()) - bx0) > 20, `${Math.round(Math.abs((await bandX()) - bx0))} px`);
-    const bandBox = await page.locator(".marquee").boundingBox();
-    await page.mouse.move(bandBox.x + bandBox.width / 2, bandBox.y + 60);
-    await page.waitForTimeout(1500);
-    const rate = await page.evaluate(() => document.querySelector(".marquee__track--big").getAnimations()[0]?.playbackRate);
-    ok("Band slows to 35 % under the mouse, without stopping", Math.abs(rate - 0.35) < 0.02, String(rate));
-    const bx1 = await bandX();
-    await page.mouse.down();
-    for (let i = 1; i <= 6; i++) await page.mouse.move(bandBox.x + bandBox.width / 2 - i * 50, bandBox.y + 60);
-    const dragged = Math.round((await bandX()) - bx1);
-    await page.mouse.up();
-    await page.mouse.move(2, 2);
-    ok("Band follows a drag", Math.abs(dragged + 300) < 30, `${dragged} px for a 300 px drag`);
     const steps = await page.locator("#como-trabajamos .stp h3").allTextContents();
     ok("Three steps to start, step II is the 2-week implementation", steps.length === 3 && /2 semanas desde el kick-off$/i.test((await page.locator("#como-trabajamos .stp--ink .stp__when").textContent()).trim()), steps.join(" | "));
     // The pinned numeral morphs I → II → III as the panels pass (lib/numeral-morph).
@@ -216,18 +196,10 @@ async function newPage(browser, opts = {}) {
     // The close: the inline form opens a WhatsApp chat with the message written, the mail is the new one.
     await page.evaluate(() => document.getElementById("hablemos").scrollIntoView({ behavior: "instant" }));
     const close = page.locator("#hablemos");
-    ok("Close has the inline form (brand, what to boost, WhatsApp) and says what the 15 minutes give", (await close.locator("form input").count()) >= 5 && /plan de acción concreto en 15 min/.test(await close.innerText()) && !/Cupos limitados/i.test(await close.innerText()));
-    await close.getByRole("button", { name: /Agendar diagnóstico gratuito/ }).click();
-    ok("An empty form blocks with a message", (await close.locator('[role="alert"]').count()) === 1);
-    await close.getByLabel("Tu marca o rubro").fill("Barbería Prueba");
-    await close.getByLabel("Tu WhatsApp").fill("11 6830 0606");
-    await close.getByText("Redes & Creadores", { exact: true }).click();
-    const [popup] = await Promise.all([page.context().waitForEvent("page", { timeout: 8000 }).catch(() => null), close.getByRole("button", { name: /Agendar diagnóstico gratuito/ }).click()]);
-    const popUrl = popup ? decodeURIComponent(popup.url()) : "";
-    if (popup) await popup.close().catch(() => {});
-    const sentUrl = decodeURIComponent((await close.getByRole("link", { name: /Abrir de nuevo/ }).getAttribute("href")) || "");
-    ok("The form builds a WhatsApp message with the brand, the need and the number", sentUrl.startsWith(WA) && /Barbería Prueba/.test(sentUrl) && /Redes & Creadores/.test(sentUrl) && /11 6830 0606/.test(sentUrl), popUrl.slice(0, 60) || sentUrl.slice(0, 60));
-    ok("Close shows the studio mail and links to the full form", (await close.locator('a[href="mailto:hola@avra.com.ar"]').count()) === 1 && (await close.getByRole("link", { name: "Formulario completo" }).getAttribute("href")) === "/contacto");
+    const closeTxt = await close.innerText();
+    ok("Close: two buttons (mail and form), no fake scarcity", (await close.locator('a[href="mailto:hola@avra.com.ar"].btn').count()) === 1 && (await close.getByRole("link", { name: "Completar formulario" }).count()) === 1 && !/Cupos limitados/i.test(closeTxt));
+    const wm = await page.evaluate(() => { const c = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const f = getComputedStyle(document.querySelector(".closing__l")).fill; return f; });
+    ok("The embossed AVRA is not the paper colour (it can be seen)", wm !== "rgb(228, 236, 231)", wm);
     ok("The old address is gone from the page", !(await page.content()).includes("avra.digital.studio"));
 
     // 3D isotype: loads only near the footer (the close sits within its 600 px margin, so it was

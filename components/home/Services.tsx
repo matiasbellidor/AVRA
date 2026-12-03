@@ -1,4 +1,3 @@
-import Link from "next/link";
 import ServiceVisual, { type VisualKind } from "./ServiceVisual";
 import SheetBar from "../SheetBar";
 import Split from "../fx/Split";
@@ -51,10 +50,6 @@ export default function Services() {
           <Split id="servicios-title" className="t-h2 mt-10 max-w-[17ch] lg:mt-14" delay={0.08}>
             Tres piezas que se combinan. <span className="em">Sumás las que te sirven.</span>
           </Split>
-          {/* only with a mouse: on touch screens the images play by themselves */}
-          <p data-reveal style={{ "--d": "0.3s" } as React.CSSProperties} className="services__hint t-data" aria-hidden="true">
-            <i /> Pasá el cursor por cada imagen
-          </p>
         </header>
 
         <ol className="services__list">
@@ -64,21 +59,11 @@ export default function Services() {
               <div className="svc__text">
                 <h3 className="svc__title">{s.title}</h3>
                 <p className="svc__body">{s.body}</p>
-                <Link href={s.href} className="cta-link" data-cta={s.cta} data-where={`services-${s.id}`}>
-                  {s.cta}
-                  <span className="sr-only-soft"> ({s.title})</span>
-                </Link>
               </div>
             </li>
           ))}
         </ol>
 
-        <p data-reveal className="services__all">
-          <span>¿Operás locales físicos de alto flujo y buscás analítica presencial?</span>
-          <Link href="/servicios/vision-intelligence" className="cta-link" data-cta="Conocé AVRA Vision" data-where="services">
-            Conocé AVRA Vision
-          </Link>
-        </p>
       </div>
     </section>
   );

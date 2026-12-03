@@ -22,7 +22,7 @@ export default function MobileBar() {
     const update = () => {
       raf = 0;
       const vh = window.innerHeight;
-      const past = hero ? hero.getBoundingClientRect().bottom < vh * 0.25 : window.scrollY > 400;
+      const past = hero ? hero.getBoundingClientRect().bottom < vh * 0.5 : window.scrollY > 400;
       const near = (closing && closing.getBoundingClientRect().top < vh * 0.75) || (footer && footer.getBoundingClientRect().top < vh);
       setShow(past && !near);
     };

@@ -1,13 +1,9 @@
-import Link from "next/link";
-import ClosingMicroForm from "./ClosingMicroForm";
 import Split from "../fx/Split";
 import { WORDMARK } from "../brand/paths";
 import { SITE } from "@/content/site";
 
-// Closing block (2026-12-02 v4): three quick fields (brand, what to boost, WhatsApp) that open a
-// WhatsApp chat with the message already written, the way to write directly under it, and the full
-// form on /contacto. No made-up scarcity: the line under the button says what you get in the 15
-// minutes. Reference: Gestelt's embossed name over a glow.
+// Closing block (v5): two buttons like Gestelt's (write by mail, or fill in a form and Matías answers),
+// over the embossed AVRA. The form is an external link (SITE.formUrl) that Matías will provide.
 // Motion (app/home.css): the section rises as a dark sheet over the FAQ, the four letters of the
 // embossed AVRA climb into place one by one with the scroll, and with a mouse a Mint light follows
 // the cursor behind them (components/fx/PointerFX, data-spotlight). The CTA leans to the cursor.
@@ -26,6 +22,17 @@ const LETTERS = (() => {
   return groups.map((g) => g.d);
 })();
 
+const MailIcon = () => (
+  <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+    <path d="M3 5.5h14v9H3zM3.5 6l6.5 5 6.5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+  </svg>
+);
+const FormIcon = () => (
+  <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+    <path d="M5 3h10v14H5zM7.5 7h5M7.5 10h5M7.5 13h3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+
 export default function Closing() {
   return (
     <section id="hablemos" className="closing sheet on-light relative isolate overflow-hidden" data-spotlight aria-labelledby="hablemos-title">
@@ -42,22 +49,18 @@ export default function Closing() {
         <p data-reveal style={{ "--d": "0.35s" } as React.CSSProperties} className="t-lead mt-6 max-w-[46ch] text-muted">
           El diagnóstico de 15 minutos es gratis y sin compromiso: miramos tu web, tus redes y tus números, y te decimos qué conviene hacer primero.
         </p>
-        <div data-reveal style={{ "--d": "0.5s" } as React.CSSProperties} className="closing__formwrap">
-          <ClosingMicroForm />
+        <div data-reveal style={{ "--d": "0.5s" } as React.CSSProperties} className="closing__btns">
+          <a href={`mailto:${SITE.email}`} className="btn btn-primary btn-lg closing__btn" data-magnetic data-cta="Escribir un mail" data-where="closing">
+            <MailIcon />
+            Escribinos por mail
+          </a>
+          <a href={SITE.formUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-lg closing__btn" data-magnetic data-cta="Completar formulario" data-where="closing">
+            <FormIcon />
+            Completar formulario
+          </a>
         </div>
-        <p data-reveal style={{ "--d": "0.6s" } as React.CSSProperties} className="mt-8 text-[15px] text-muted">
-          ¿Preferís escribir directo?{" "}
-          <a href={SITE.whatsapp.href} target="_blank" rel="noopener noreferrer" className="link" data-cta="WhatsApp directo" data-where="closing">
-            WhatsApp {SITE.whatsapp.display}
-          </a>{" "}
-          ·{" "}
-          <a href={`mailto:${SITE.email}`} className="link" data-cta="Escribir un mail" data-where="closing">
-            {SITE.email}
-          </a>{" "}
-          ·{" "}
-          <Link href="/contacto" className="link">
-            Formulario completo
-          </Link>
+        <p data-reveal style={{ "--d": "0.6s" } as React.CSSProperties} className="mt-6 text-[15px] text-muted">
+          {SITE.email} · <a href={SITE.diagnosis.href} target="_blank" rel="noopener noreferrer" className="link" data-cta="WhatsApp directo" data-where="closing">WhatsApp {SITE.whatsapp.display}</a>
         </p>
       </div>
     </section>
