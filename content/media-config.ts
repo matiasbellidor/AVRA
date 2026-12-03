@@ -1,32 +1,6 @@
-// Media, copy and timing for the Home's style cards (03/04 Proyectos) and the two media pillars of 03 Qué
+// Copy and timing for the two media pillars of 03 Qué
 // hacemos. Swap an asset or a line here; no markup changes. Everything is typed so a wrong path or a
 // missing alt fails the build, not the page.
-
-export type StyleDemo = {
-  id: string;
-  business: string;
-  /** one line on the design style */
-  style: string;
-  url: string;
-  /** a real project of the studio (the founder's own brand) or a style example (a reference site) */
-  real: boolean;
-  /** screenshot used until the live preview loads, and always if the site refuses to be embedded */
-  shot: string;
-  /** false when the site sends X-Frame-Options / a CSP that blocks embedding: the screenshot stays */
-  embed: boolean;
-  alt: string;
-};
-
-// Same card for all five. The tag tells the truth about each: «Proyecto real» only for Bellido
-// Asesoramientos (the founder's brand), «Ejemplo de estilo» for the three reference sites.
-// Embed checked 2026-12-03: the Framer sites send no X-Frame-Options; matiasbellido.vercel.app does.
-export const STYLE_DEMOS: StyleDemo[] = [
-  { id: "cafe", business: "Café de barrio", style: "Atrevido y gráfico: titulares enormes, un color de marca saturado y la foto de producto como protagonista.", url: "https://ristretto-coffee.framer.website/", real: false, shot: "/work/style-cafe.webp", embed: true, alt: "Vista previa del demo de estilo para un café de barrio" },
-  { id: "salon", business: "Peluquería y barbería", style: "Oscuro y de revista: tipografía grande, contraste alto y la reserva siempre a mano.", url: "https://salona.framer.website/", real: false, shot: "/work/style-salon.webp", embed: true, alt: "Vista previa del demo de estilo para una peluquería y barbería" },
-  { id: "contable", business: "Estudio contable", style: "Oscuro y financiero: verde profundo, cifras grandes y un gráfico que transmite solidez.", url: "https://financetica.framer.website/", real: false, shot: "/work/style-contable.webp", embed: true, alt: "Vista previa del demo de estilo para un estudio contable" },
-  { id: "fitness", business: "Asesoramientos de fitness", style: "Oscuro y tecnológico: un logo de partículas en 3D, tipografía editorial y la reserva por WhatsApp a un toque.", url: "https://matiasbellido.vercel.app/bellido-asesoramientos", real: true, shot: "/work/style-bellido.webp", embed: false, alt: "Landing real de Bellido Asesoramientos de fitness" },
-  { id: "educativo", business: "Asesoramientos educativos", style: "Oscuro y cálido: un retrato grande, una pregunta directa y los packs a la vista desde el primer scroll.", url: "https://matiasbellido.vercel.app/educativo", real: true, shot: "/work/style-educativo.webp", embed: false, alt: "Landing real de Bellido Asesoramientos educativos" },
-];
 
 export type Timing = {
   /** media parallax as a fraction of the scroll (0.1 = 10 %) */

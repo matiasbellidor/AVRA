@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useSyncExternalStore } from "react";
-import { useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { LazyMotion, domAnimation, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import * as m from "motion/react-m";
 import { TIMING, type MediaPillarConfig, type VisualCopy } from "@/content/media-config";
 
@@ -97,6 +97,7 @@ export default function MediaPillar({ cfg }: { cfg: MediaPillarConfig }) {
   const titleY = useTransform(head, [0, 1], [28, 0]);
 
   return (
+    <LazyMotion features={domAnimation}>
     <li ref={row} id={`servicio-${cfg.id}`} className="svc svc--media">
       <m.div className="mp__media" style={motionOn ? { y: drift } : undefined}>
         {cfg.media.kind === "conversion" ? <Conversion c={cfg.media} p={scrollYProgress} on={motionOn} /> : <Content c={cfg.media} />}
@@ -114,5 +115,6 @@ export default function MediaPillar({ cfg }: { cfg: MediaPillarConfig }) {
         )}
       </div>
     </li>
+    </LazyMotion>
   );
 }

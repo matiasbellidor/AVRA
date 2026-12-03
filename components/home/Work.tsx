@@ -1,10 +1,10 @@
 import SectionHead from "../SectionHead";
-import StyleCards from "./StyleCards";
+import StyleShowcase from "./StyleShowcase";
+import { RealProjects } from "./StyleCards";
 
-// 04 Proyectos: one card format for everything (preview, business type, one line on the design style, a tag
-// and "Ver demo" in a new tab). The tag says what each one is: «Proyecto real» for the two landings of
-// Bellido Asesoramientos (the founder's own brand) and «Ejemplo de estilo» for the three reference sites
-// that show the style we offer by kind of business. Sources and copy: content/media-config.ts.
+// 04 Proyectos (category showcase): pills by kind of business with three cards each (one per tier), one
+// card format for everything, no real/example tags (owner's decision); the intro says they are style
+// references. The two Bellido Asesoramientos landings sit in their own block below the filter.
 export default function Work() {
   return (
     <section id="proyectos" className="work on-light section-pad" aria-labelledby="trabajo-title">
@@ -13,13 +13,14 @@ export default function Work() {
           tone="light"
           id="trabajo-title"
           n="04"
-          meta="Estilos y landings reales"
+          meta="Estilos por rubro"
           eyebrow="Proyectos"
           title="Proyectos para mirar de cerca."
           em="Abrí cada uno."
-          lead="El estilo de diseño que ofrecemos según el tipo de negocio, y dos landings reales de Bellido Asesoramientos, la marca del fundador. Los casos de clientes los vamos a publicar solo con su permiso."
+          lead="Referencias del estilo de diseño que ofrecemos según el tipo de negocio, en tres niveles. Elegí tu rubro y abrí cada demo."
         />
-        <StyleCards />
+        <StyleShowcase />
+        <RealProjects />
       </div>
     </section>
   );

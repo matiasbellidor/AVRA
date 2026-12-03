@@ -150,16 +150,33 @@ async function newPage(browser, opts = {}) {
     // Work you can look at (03, before the prices): four cards with honest studio-demo labels,
     // a viewer that opens, closes with Escape and gives focus back.
     await page.evaluate(() => document.getElementById("trabajo-title").scrollIntoView({ behavior: "instant" }));
-    // Five project cards in one format: three style examples and two real landings of the founder's brand.
-    const styleCards = page.locator("#proyectos .style-card");
-    const tags = await page.locator("#proyectos .style-card__tag").allTextContents();
-    ok("Projects: five cards in one format; the tags tell the truth (3 «Ejemplo de estilo», 2 «Proyecto real»)", (await styleCards.count()) === 5 && tags.join("|") === "Ejemplo de estilo|Ejemplo de estilo|Ejemplo de estilo|Proyecto real|Proyecto real", tags.join("|"));
-    ok("Every card has «Ver demo» in a new tab and an educational project is there", (await page.locator('#proyectos .style-card a[target="_blank"][rel*="noopener"]').count()) === 5 && /Asesoramientos educativos/.test(await page.locator("#proyectos").innerText()));
-    const demoHrefs = await page.locator("#proyectos .style-card a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    ok("The cards point at the five sites", demoHrefs.join(",") === "https://ristretto-coffee.framer.website/,https://salona.framer.website/,https://financetica.framer.website/,https://matiasbellido.vercel.app/bellido-asesoramientos,https://matiasbellido.vercel.app/educativo", demoHrefs.join(","));
-    await styleCards.first().scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1500);
-    ok("Live previews only for the sites that allow it; every card has its screenshot", (await page.locator("#proyectos .style-card__live").count()) >= 1 && (await page.locator("#proyectos .style-card__live").count()) <= 3 && (await page.locator("#proyectos .style-card__shot").count()) === 5);
+    // Category showcase: four pills (Café by default), three cards per category, every card links out in a new tab.
+    await page.locator("#proyectos").scrollIntoViewIfNeeded();
+    const pills = page.locator("#proyectos .showcase__pill");
+    ok("Showcase: pills Café, Restaurante, Heladería, Barbería, with Café pressed by default", (await pills.allTextContents()).join("|") === "Café|Restaurante|Heladería|Barbería" && (await pills.nth(0).getAttribute("aria-pressed")) === "true");
+    const titles = async () => (await page.locator("#proyectos .style-grid--tiers .style-card h3").allTextContents()).join("|");
+    ok("Café shows its three tiers, each with a «Desde USD» price", (await titles()) === "Ristretto|Caffino|Kafe Milano" && /Desde USD\s550/.test((await page.locator("#proyectos .style-grid--tiers").textContent()) || ""));
+    await pills.nth(3).click();
+    await page.waitForTimeout(900);
+    ok("Clicking Barbería filters the cards and writes ?rubro=barberia to the URL", (await titles()) === "Barbero|Salona|UrbanCut" && /rubro=barberia/.test(page.url()) && (await pills.nth(3).getAttribute("aria-pressed")) === "true" && (await pills.nth(0).getAttribute("aria-pressed")) === "false", page.url());
+    const tierLabels = (await page.locator("#proyectos .style-grid--tiers .style-card__tier").allTextContents()).join("|");
+    ok("Tiers read Básica, Con diseño y motion, Premium e interactiva", tierLabels === "Básica|Con diseño y motion|Premium e interactiva", tierLabels);
+    ok("Every showcase card opens its demo in a new tab", (await page.locator('#proyectos .style-grid--tiers .style-card a[target="_blank"][rel="noopener noreferrer"]').count()) === 3);
+    ok("The showcase never says Próximamente, a bracket or «a confirmar»", !/Próximamente|a confirmar|\[[A-Z]/.test(await page.locator("#proyectos").innerText()));
+    // all twelve links (from the data the page ships): every one is a distinct https URL
+    const all = [];
+    for (const i of [0, 1, 2, 3]) {
+      await pills.nth(i).click();
+      await page.waitForTimeout(700);
+      all.push(...(await page.locator("#proyectos .style-grid--tiers .style-card a").evaluateAll((as) => as.map((a) => a.getAttribute("href")))));
+    }
+    ok("Twelve cards, twelve distinct https demo links", all.length === 12 && new Set(all).size === 12 && all.every((u) => /^https:\/\/[a-z0-9-]+\.framer\.website\/$/.test(u)), String(all.length));
+    // the live previews are created only for the cards near the screen
+    await page.waitForTimeout(1200);
+    ok("Live previews exist only for visible cards; each card has its screenshot", (await page.locator("#proyectos .style-grid--tiers .style-card__live").count()) <= 3 && (await page.locator("#proyectos .style-grid--tiers .style-card__shot").count()) === 3);
+    // the two real projects, outside the filter
+    const real = page.locator("#proyectos .work__realblock .style-card");
+    ok("Two Bellido landings in their own block, outside the filter, in the same card format and with no real/example tag", (await real.count()) === 2 && (await page.locator("#proyectos .style-card__tag").count()) === 0 && /Asesoramientos educativos/.test(await page.locator("#proyectos .work__realblock").innerText()) && !/Proyecto real|Ejemplo de estilo/.test(await page.locator("#proyectos").innerText()));
 
     // The two pillars with their own visual: clean stages, no browser frame, no flat illustrations.
     ok("Pillars: a conversion close-up (booking card and cursor) and a content stage (reels and metrics), same frame", (await page.locator("#servicio-webs .mp-stage--conversion .mp-cursor").count()) === 1 && (await page.locator("#servicio-redes .mp-stage--content .mp-metric").count()) === 2 && (await page.locator(".mp-device, .mp-video, .sv-scene, .sv-page").count()) === 0);
@@ -391,6 +408,11 @@ async function newPage(browser, opts = {}) {
     ok("Reduced motion: the story does not advance by itself", a0 === "1" && a1 === "1", `${a0} -> ${a1}`);
     await page.locator(".sg-step").nth(1).click();
     ok("Reduced motion: the story still answers to clicks", (await page.locator(".sg").getAttribute("data-act")) === "2");
+    await page.locator("#proyectos .showcase__pill").nth(2).scrollIntoViewIfNeeded();
+    await page.locator("#proyectos .showcase__pill").nth(2).click();
+    await page.waitForTimeout(150);
+    const rmShow = await page.evaluate(() => ({ anims: document.getAnimations().filter((a) => a.effect?.target?.closest?.(".showcase, .style-grid--tiers")).length, cards: [...document.querySelectorAll("#proyectos .style-grid--tiers h3")].map((h) => h.textContent).join("|") }));
+    ok("Reduced motion: the showcase filters instantly, with no animation", rmShow.anims === 0 && rmShow.cards === "Lattara|Oaten|Scoopa", JSON.stringify(rmShow));
     const introShown = await page.evaluate(() => getComputedStyle(document.querySelector(".intro")).display);
     ok("Reduced motion: brand intro not shown", introShown === "none");
     const moving = await page.evaluate(
