@@ -1,6 +1,7 @@
 import "./home.css";
 import Hero from "@/components/home/Hero";
 import Marquee from "@/components/home/Marquee";
+import Vignette from "@/components/home/Vignette";
 import BrandGrowthStory from "@/components/home/BrandGrowthStory";
 import World from "@/components/home/World";
 import Services from "@/components/home/Services";
@@ -25,6 +26,7 @@ export default function Home() {
     <>
       <Hero />
       <Marquee />
+      <Vignette />
       <BrandGrowthStory />
       <World />
       <Services />

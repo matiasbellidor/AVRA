@@ -286,6 +286,40 @@ html:not(.intro-seen) .hero { --hd: 820ms; } /* first visit: start while the int
 }
 .webs__pick-link:active { transform: scale(0.97); }
 
+/* ── Wordless before / after (components/home/Vignette) ───────────────────── */
+.vig { padding-block: clamp(56px, 7vw, 100px); background: linear-gradient(180deg, var(--avra-mist), var(--avra-paper)); }
+.vig__title { font-weight: 700; font-size: clamp(28px, 3.4vw, 48px); line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+.vig__stage { position: relative; container-type: inline-size; margin-top: clamp(24px, 3vw, 40px); aspect-ratio: 16 / 6.4; overflow: hidden; border-radius: 28px; background: #fff; box-shadow: 0 0 0 1px rgba(11, 15, 13, 0.06), 0 60px 100px -56px rgba(0, 82, 41, 0.45); }
+@media (max-width: 700px) { .vig__stage { aspect-ratio: 4 / 3; } }
+.vig__shop { position: absolute; bottom: 12cqw; width: 36cqw; }
+@media (max-width: 700px) { .vig__shop { bottom: 18cqw; width: 42cqw; } }
+.vig__shop--a { left: 12cqw; }
+.vig__shop--b { right: 12cqw; }
+.vig__shop .sg-front { display: block; width: 100%; height: auto; }
+.vig__chip { position: absolute; left: 50%; top: -4cqw; transform: translateX(-50%); padding: 0.8cqw 2cqw; border-radius: 999px; font-size: clamp(10px, 1.7cqw, 14px); font-weight: 700; white-space: nowrap; }
+.vig__chip--no { background: rgba(160, 86, 80, 0.12); color: #7a2f2a; box-shadow: inset 0 0 0 1px rgba(160, 86, 80, 0.3); }
+.vig__chip--yes { background: var(--avra-deep-black); color: var(--avra-mint); font-family: var(--font-mono); }
+.vig__street { position: absolute; left: 0; right: 0; bottom: 0; height: 12cqw; background: var(--avra-mist-2); }
+@media (max-width: 700px) { .vig__street { height: 18cqw; } }
+.vig__walker { position: absolute; z-index: 2; bottom: 11cqw; left: 56cqw; width: 4cqw; height: 10cqw; }
+@media (max-width: 700px) { .vig__walker { bottom: 17cqw; width: 6cqw; height: 14cqw; } }
+.vig__head { position: absolute; left: 50%; top: 0; width: 70%; height: 30%; margin-left: -35%; border-radius: 50%; background: var(--avra-deep-black); }
+.vig__body { position: absolute; left: 0; right: 0; bottom: 0; top: 40%; border-radius: 40% 40% 12% 12%; background: var(--avra-deep-black); }
+.vig__phone { position: absolute; left: 62%; top: 52%; width: 22%; height: 24%; border-radius: 12%; background: var(--avra-mint); box-shadow: 0 0 1.4cqw 0.5cqw rgba(0, 230, 118, 0.6); }
+.vig__note { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 22px; max-width: 70ch; font-size: 17px; color: var(--avra-muted); }
+.vig__replay { padding: 0 16px; min-height: 44px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(11, 15, 13, 0.2); font-weight: 700; font-size: 14px; color: var(--avra-deep-black); }
+/* the walk: it starts left of the first shop, goes past it, stops at the second and the phone lights up */
+@media (prefers-reduced-motion: no-preference) {
+  .vig__stage[data-play] .vig__walker { animation: vig-walk 5.4s cubic-bezier(0.4, 0, 0.3, 1) both; }
+  .vig__stage[data-play] .vig__body, .vig__stage[data-play] .vig__head { animation: vig-bob 0.45s ease-in-out 9 both; }
+  .vig__stage:not([data-play]) .vig__walker { left: -6cqw; }
+  .vig__stage:not([data-play]) .vig__shop--b .sg-person { opacity: 0; }
+  .vig__stage[data-play] .vig__phone { animation: vig-glow 1.2s ease-out 3.6s 2 both; }
+}
+@keyframes vig-walk { 0% { left: -6cqw; } 55% { left: 40cqw; } 62% { left: 41cqw; } 100% { left: 56cqw; } }
+@keyframes vig-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3%); } }
+@keyframes vig-glow { 0% { box-shadow: 0 0 1.4cqw 0.5cqw rgba(0, 230, 118, 0.6); } 100% { box-shadow: 0 0 3.5cqw 1.6cqw rgba(0, 230, 118, 0); } }
+
 /* ── 01 La transformación (components/home/BrandGrowthStory + StoryStage) ─────
    Four acts on one stage. Wide screens: the steps as a list on the left, the stage on the right;
    phones: the stage, then one card with a segmented bar and Anterior / Siguiente. The stage is

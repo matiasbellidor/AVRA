@@ -923,3 +923,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
 .consent-box { width: 24px; height: 24px; flex: none; accent-color: var(--accent); } /* 24 px minimum target (WCAG 2.5.8) */
 }
 
+
+/* footer links: the underline draws in on hover */
+.foot-link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.3s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .foot-link:hover { background-size: 100% 1px; } }
