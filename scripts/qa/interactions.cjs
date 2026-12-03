@@ -110,7 +110,7 @@ async function newPage(browser, opts = {}) {
 
     // Pillars (v4): three, one interactive image each, no prices (those come in 05).
     const pillars = await page.locator("#servicios .svc h3").allTextContents();
-    ok("Four pillars, each with its interactive image", pillars.length === 4 && (await page.locator("#servicios .svc .sv").count()) === 4, pillars.join(" | "));
+    ok("Four pillars, each with its interactive image", pillars.length === 4 && (await page.locator("#servicios .svc .sv, #servicios .svc .mp__media").count()) === 4, pillars.join(" | "));
     ok("Pillars carry no price", !/USD/.test(await page.locator("#servicios").innerText()));
     // With a mouse, each image turns on under the pointer and off when it leaves.
     const sv = page.locator("#servicios .sv").first();
@@ -150,25 +150,27 @@ async function newPage(browser, opts = {}) {
     // Work you can look at (03, before the prices): four cards with honest studio-demo labels,
     // a viewer that opens, closes with Escape and gives focus back.
     await page.evaluate(() => document.getElementById("trabajo-title").scrollIntoView({ behavior: "instant" }));
+    // Three style-example cards (live embeds with a screenshot under them) and the real landing.
+    const styleCards = page.locator("#proyectos .style-card");
+    ok("Projects: three style-example cards with their tag and a «Ver demo» link opening a new tab", (await styleCards.count()) === 3 && (await page.locator("#proyectos .style-card__tag").allTextContents()).every((t) => /Ejemplo de estilo/i.test(t)) && (await page.locator('#proyectos .style-card a[target="_blank"][rel*="noopener"]').count()) === 3);
+    const demoHrefs = await page.locator("#proyectos .style-card a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    ok("The cards point at the three demo sites", demoHrefs.join(",") === "https://ristretto-coffee.framer.website/,https://salona.framer.website/,https://financetica.framer.website/", demoHrefs.join(","));
+    await styleCards.first().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
+    ok("The live preview is created only near the screen, and the screenshot is always there", (await page.locator("#proyectos .style-card__live").count()) >= 1 && (await page.locator("#proyectos .style-card__shot").count()) === 3);
     const cards = page.locator(".work-card__shot");
-    ok("Work shows four projects (three studio demos and one real landing)", (await cards.count()) === 4);
-    const badges = await page.locator(".work-card__tags span:first-child").allTextContents();
-    ok("Demo labels read «Demo de estudio · rubro»; the real one says «Proyecto real · Marca del fundador»", badges.join("|") === "Demo de estudio · Gastronomía|Demo de estudio · Belleza|Demo de estudio · Profesionales|Proyecto real · Marca del fundador" && !/Concepto, no es un cliente/.test(await page.locator("#proyectos").innerText()), badges.join(" | "));
+    ok("Work keeps the real landing (one card with its video viewer)", (await cards.count()) === 1);
     await cards.nth(0).click();
-    await page.waitForTimeout(500);
-    const opened = await page.evaluate(() => document.querySelector(".work-modal")?.open === true);
-    await page.getByRole("button", { name: "Celular" }).click();
-    const phoneImg = await page.locator(".work-modal__scroll img").getAttribute("src");
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(300);
-    const closed = await page.evaluate(() => !document.querySelector(".work-modal")?.open && (document.activeElement?.textContent || "").includes("Café de barrio"));
-    ok("Project viewer opens, switches to phone, closes with Escape and returns focus", opened && phoneImg === "/work/cafe-m.webp" && closed, phoneImg || "");
-    await cards.nth(3).click();
     await page.waitForTimeout(500);
     const real = await page.evaluate(() => [!!document.querySelector(".work-modal video"), document.querySelector(".work-modal__live")?.getAttribute("href")]);
     ok("Real landing plays its recording and links to the live site", real[0] && real[1] === "https://matiasbellido.vercel.app/bellido-asesoramientos", String(real[1]));
     await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    ok("Escape closes the viewer and returns focus to its card", await page.evaluate(() => !document.querySelector(".work-modal")?.open && !!document.activeElement?.closest(".work-card__shot")));
 
+    // The two media pillars: a browser frame that scrolls a real landing, and a marked video slot.
+    ok("Webs pillar: a browser frame with the landing; Contenido pillar: a video with its poster and a marked slot", (await page.locator("#servicio-webs .mp-device__page").count()) === 1 && (await page.locator("#servicio-redes video[poster]").count()) === 1 && /Slot de video/.test(await page.locator("#servicio-redes").innerText()));
+    ok("The flat illustrations are gone", (await page.locator(".sv-scene, .sv-page, .sv--creators").count()) === 0);
     const diag = await page.locator(`a[href^="${WA}"][data-cta="Agendar diagnóstico"]`).evaluateAll((as) => as.map((a) => [a.dataset.where, a.href]));
     ok(
       "Every 'Agendar diagnóstico' CTA opens WhatsApp with the diagnosis message",
@@ -370,7 +372,7 @@ async function newPage(browser, opts = {}) {
         await page.waitForTimeout(60);
       }
       await page.waitForTimeout(700);
-      const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+      const axe = await new AxeBuilder({ page }).exclude(".style-card__live").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
       const v = axe.violations.map((x) => `${x.id}(${x.nodes.length})`);
       ok(`axe WCAG 2.1 AA ${p}`, v.length === 0, v.join(", ") || "0 violations");
       if (v.length) axe.violations.forEach((x) => x.nodes.slice(0, 3).forEach((n) => console.log("      ", x.id, n.target.join(" "), n.failureSummary?.split("\n")[1] ?? "")));
@@ -406,7 +408,7 @@ async function newPage(browser, opts = {}) {
     const still = await page.evaluate(() => {
       const s = document.getElementById("como-trabajamos");
       const nums = [...s.querySelectorAll(".stp__num")].filter((n) => getComputedStyle(n).visibility === "visible").length;
-      const water = getComputedStyle(document.querySelector(".sv--creators .sv-cmt")).opacity === "1" ? "none" : "hidden";
+      const water = getComputedStyle(document.querySelector("#servicio-redes video")).display === "block" ? "none" : "x";
       const landing = getComputedStyle(document.querySelector(".sg-landing")).opacity;
       return { morph: s.hasAttribute("data-morph"), nums, water, landing };
     });

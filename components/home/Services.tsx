@@ -1,4 +1,6 @@
 import ServiceVisual, { type VisualKind } from "./ServiceVisual";
+import MediaPillar from "./MediaPillar";
+import { MEDIA_PILLARS } from "@/content/media-config";
 import SheetBar from "../SheetBar";
 import Split from "../fx/Split";
 
@@ -7,24 +9,7 @@ import Split from "../fx/Split";
 // Prices are not here on purpose: they come later, in 05, after the proof (work) and the process.
 // With a mouse each image plays while the pointer is over it; on touch screens once, in view.
 // The pillars carry no numbers: the sheets (01 to 06) are the only numbering of the page.
-const PILLARS: {
-  id: string;
-  kind: VisualKind;
-  title: string;
-  body: string;
-}[] = [
-  {
-    id: "webs",
-    kind: "tap",
-    title: "Webs y landings a medida",
-    body: "Landing page o sitio corporativo, pensados para el celular con un objetivo claro: que te escriban, reserven o compren.",
-  },
-  {
-    id: "redes",
-    kind: "creators",
-    title: "Contenido, redes y creadores",
-    body: "Estrategia creativa, Reels de alto impacto, colaboraciones con influencers y campañas en Meta y Google que traen clientes reales.",
-  },
+const PILLARS: { id: string; kind: VisualKind; title: string; body: string }[] = [
   {
     id: "tablero",
     kind: "ascii",
@@ -51,6 +36,9 @@ export default function Services() {
         </header>
 
         <ol className="services__list">
+          {MEDIA_PILLARS.map((cfg) => (
+            <MediaPillar key={cfg.id} cfg={cfg} />
+          ))}
           {PILLARS.map((s) => (
             <li key={s.id} id={`servicio-${s.id}`} className="svc">
               <ServiceVisual kind={s.kind} />

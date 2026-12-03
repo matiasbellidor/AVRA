@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import Croissant from "./Croissant";
 
 // One simple image per pillar, each with its own interaction (Matías, 2026-12-02, reference:
 // Gestelt's service images). The image says what the pillar does; the motion says how:
@@ -12,7 +11,7 @@ import Croissant from "./Croissant";
 // recipe in the vault keeps both.) With a mouse, the effect plays while the pointer is over the
 // image; on touch screens it plays once when the image is in view. Nothing loops at rest. All of it
 // is decorative: the text next to each image carries the content (aria-hidden here).
-export type VisualKind = "tap" | "creators" | "ascii" | "vision";
+export type VisualKind = "ascii" | "vision";
 
 const NB = String.fromCharCode(160);
 const pct = (v: number) => `${v}%`;
@@ -334,86 +333,6 @@ export default function ServiceVisual({ kind }: { kind: VisualKind }) {
 
   return (
     <figure ref={ref} className={`sv sv--${kind}`} aria-hidden="true" data-sv={kind}>
-      {kind === "tap" && (
-        <>
-          <div className="sv__media">
-            <Photo name="landing" />
-          </div>
-          {/* our own one-goal page over the phone's screen */}
-          <div className="sv-page" style={at({ l: 34.5, t: 28.8, w: 31.5, h: 44.7 })}>
-            <p className="sv-page__brand">
-              <i /> Tu local
-            </p>
-            <span className="sv-page__hero">
-              <Croissant />
-            </span>
-            <p className="sv-page__title">Medialunas recién horneadas.</p>
-            <p className="sv-page__sub">Abierto hoy de 8 a 20{NB}h, a la vuelta de tu casa.</p>
-            <p className="sv-page__btn">
-              <span>Escribinos</span>
-              <i />
-              <i />
-              <i />
-            </p>
-          </div>
-          <Tag>Ejemplo</Tag>
-        </>
-      )}
-
-      {kind === "creators" && (
-        <>
-          <svg className="sv-scene" viewBox="0 0 400 500" focusable="false">
-            <rect width="400" height="500" fill="#f1ece3" />
-            <rect x="34" y="46" width="132" height="150" rx="10" fill="#dcefe4" />
-            <path d="M100 46v150M34 121h132" stroke="#f1ece3" strokeWidth="6" />
-            <rect x="236" y="92" width="130" height="8" rx="3" fill="#cdbfa6" />
-            <circle cx="258" cy="80" r="11" fill="#fff" stroke="#cdbfa6" strokeWidth="3" />
-            <circle cx="296" cy="82" r="9" fill="#fff" stroke="#cdbfa6" strokeWidth="3" />
-            <rect y="330" width="400" height="170" fill="#d8c3a0" />
-            <rect y="326" width="400" height="8" fill="#c4ac84" />
-            <rect x="193" y="392" width="14" height="96" fill="#b99f78" />
-            <ellipse cx="200" cy="392" rx="128" ry="26" fill="#fff" stroke="#e0d3bd" strokeWidth="3" />
-            <ellipse cx="302" cy="388" rx="22" ry="8" fill="#6b4a2f" />
-            <rect x="282" y="372" width="40" height="18" rx="6" fill="#fff" stroke="#e0d3bd" strokeWidth="2" />
-            {/* ring light and its stand */}
-            <path d="M356 216v176" stroke="#2a332f" strokeWidth="6" strokeLinecap="round" />
-            <circle className="sv-ring" cx="356" cy="168" r="38" fill="none" stroke="#fff6dc" strokeWidth="11" />
-            {/* creator B, with the ring light */}
-            <rect x="262" y="246" width="64" height="130" rx="28" fill="#1c2420" />
-            <circle cx="294" cy="216" r="24" fill="#2b2420" />
-            <path d="M322 270l30-40" stroke="#1c2420" strokeWidth="14" strokeLinecap="round" />
-            {/* creator A, filming with the phone */}
-            <rect x="64" y="252" width="68" height="124" rx="30" fill="#007a3d" />
-            <circle cx="98" cy="222" r="24" fill="#14201b" />
-            <path d="M124 280l54 14" stroke="#007a3d" strokeWidth="15" strokeLinecap="round" />
-            <g transform="rotate(14 190 292)">
-              <rect x="172" y="262" width="26" height="46" rx="6" fill="#0b0f0d" />
-              <rect x="175" y="266" width="20" height="36" rx="3" fill="#2a3a33" />
-              <circle className="sv-recdot" cx="185" cy="274" r="3.2" fill="#ff5a4d" />
-            </g>
-            <path className="sv-beam" d="M196 292L236 372" stroke="#00e676" strokeWidth="2" strokeDasharray="5 6" fill="none" />
-          </svg>
-          <span className="sv-food">
-            <Croissant />
-          </span>
-          <span className="sv__badge">Guion · Edición · Pauta gestionada</span>
-          <span className="sv-rec">
-            <i />
-            REC
-          </span>
-          <p className="sv-cmt sv-cmt--a">¡Quiero ir!</p>
-          <p className="sv-cmt sv-cmt--b">¿Tienen mesa para 4?</p>
-          {[0, 1, 2].map((h) => (
-            <i key={h} className="sv-heart" style={{ "--h": h } as React.CSSProperties}>
-              <svg viewBox="0 0 24 24" focusable="false">
-                <path d="M12 21s-7.5-4.6-9.6-9.1C.8 8.4 2.7 5 6 5c2.2 0 3.5 1.3 4.5 2.7h3C14.5 6.3 15.8 5 18 5c3.3 0 5.2 3.4 3.6 6.9C19.5 16.4 12 21 12 21z" fill="currentColor" />
-              </svg>
-            </i>
-          ))}
-          <Tag>Ejemplo</Tag>
-        </>
-      )}
-
       {kind === "ascii" && (
         <>
           <canvas className="sv-ascii" />
