@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import WhatsAppLogo from "../WhatsAppLogo";
 import Croissant from "./Croissant";
 
 // One simple image per pillar, each with its own interaction (Matías, 2026-12-02, reference:
@@ -13,7 +12,7 @@ import Croissant from "./Croissant";
 // recipe in the vault keeps both.) With a mouse, the effect plays while the pointer is over the
 // image; on touch screens it plays once when the image is in view. Nothing loops at rest. All of it
 // is decorative: the text next to each image carries the content (aria-hidden here).
-export type VisualKind = "tap" | "water" | "ascii";
+export type VisualKind = "tap" | "creators" | "ascii" | "vision";
 
 const NB = String.fromCharCode(160);
 const pct = (v: number) => `${v}%`;
@@ -46,52 +45,19 @@ const Tag = ({ children }: { children: React.ReactNode }) => (
   </span>
 );
 
+
+// Computer Vision (a simulation): positions measured on a 10 % grid over vision-600.webp.
+const PEOPLE: [number, number, string][] = [
+  [46.5, 14, "P-02"], [60, 20.5, "P-04"], [24.5, 31.5, "P-07"], [44.5, 38, "P-09"],
+  [67.5, 49.5, "P-11"], [26.5, 57.5, "P-12"], [47.5, 66.5, "P-15"], [55, 77, "P-18"],
+];
+const TABLES = [
+  { id: "Mesa 4", min: 38, order: "2 cafés + tostado", l: 33, t: 30, w: 21, h: 14 },
+  { id: "Mesa 7", min: 12, order: "1 té + medialuna", l: 13, t: 51, w: 21, h: 13 },
+];
+
 // ── effects that need script ────────────────────────────────────────────────
 type Fx = { toggle(on: boolean, e?: PointerEvent): void; move?(e: PointerEvent): void; destroy(): void };
-
-/** Water: an SVG turbulence displaces the photo while the pointer is over it, then settles. */
-function water(el: HTMLElement, filterId: string, still: boolean, transient: boolean): Fx {
-  const turb = el.querySelector("feTurbulence")!;
-  const disp = el.querySelector("feDisplacementMap")!;
-  const media = el.querySelector<HTMLElement>(".sv__media")!;
-  let raf = 0;
-  let on = false;
-  let amp = 0;
-  let last = 0;
-  let t0 = 0;
-  let timer = 0;
-  const step = (now: number) => {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    amp += ((on ? 1 : 0) - amp) * (1 - Math.exp(-dt * (on ? 2.6 : 3.5)));
-    const t = (now - t0) / 1000;
-    turb.setAttribute("baseFrequency", `${(0.007 + 0.0025 * Math.sin(t * 1.1)).toFixed(4)} ${(0.02 + 0.007 * Math.cos(t * 0.8)).toFixed(4)}`);
-    disp.setAttribute("scale", (amp * 30).toFixed(2));
-    if (!on && amp < 0.01) {
-      media.style.filter = "";
-      raf = 0;
-      return;
-    }
-    raf = requestAnimationFrame(step);
-  };
-  return {
-    toggle(v) {
-      on = v;
-      if (still) return;
-      if (v) media.style.filter = `url(#${filterId})`;
-      if (!raf) {
-        last = t0 = performance.now();
-        raf = requestAnimationFrame(step);
-      }
-      // on touch screens the water plays for a moment and settles (nothing runs at rest)
-      if (v && transient) timer = window.setTimeout(() => (on = false), 3200);
-    },
-    destroy() {
-      cancelAnimationFrame(raf);
-      clearTimeout(timer);
-    },
-  };
-}
 
 /** Data: a candle chart drawn once, its ASCII version drawn once, and a lens that shows the chart. */
 function ascii(el: HTMLElement, still: boolean, transient: boolean): Fx {
@@ -331,7 +297,7 @@ export default function ServiceVisual({ kind }: { kind: VisualKind }) {
     el.dataset.ready = "";
     const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fx = kind === "water" ? water(el, filterId, still, !fine) : kind === "ascii" ? ascii(el, still, !fine) : null;
+    const fx = kind === "ascii" ? ascii(el, still, !fine) : null;
     const set = (on: boolean, e?: PointerEvent) => {
       el.classList.toggle("is-on", on);
       fx?.toggle(on, e);
@@ -394,25 +360,56 @@ export default function ServiceVisual({ kind }: { kind: VisualKind }) {
         </>
       )}
 
-      {kind === "water" && (
+      {kind === "creators" && (
         <>
-          <svg className="sv-defs" width="0" height="0" aria-hidden="true">
-            <filter id={filterId} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-              <feTurbulence type="fractalNoise" baseFrequency="0.007 0.02" numOctaves={2} seed={4} result="n" />
-              <feDisplacementMap in="SourceGraphic" in2="n" scale={0} xChannelSelector="R" yChannelSelector="G" />
-            </filter>
+          <svg className="sv-scene" viewBox="0 0 400 500" focusable="false">
+            <rect width="400" height="500" fill="#f1ece3" />
+            <rect x="34" y="46" width="132" height="150" rx="10" fill="#dcefe4" />
+            <path d="M100 46v150M34 121h132" stroke="#f1ece3" strokeWidth="6" />
+            <rect x="236" y="92" width="130" height="8" rx="3" fill="#cdbfa6" />
+            <circle cx="258" cy="80" r="11" fill="#fff" stroke="#cdbfa6" strokeWidth="3" />
+            <circle cx="296" cy="82" r="9" fill="#fff" stroke="#cdbfa6" strokeWidth="3" />
+            <rect y="330" width="400" height="170" fill="#d8c3a0" />
+            <rect y="326" width="400" height="8" fill="#c4ac84" />
+            <rect x="193" y="392" width="14" height="96" fill="#b99f78" />
+            <ellipse cx="200" cy="392" rx="128" ry="26" fill="#fff" stroke="#e0d3bd" strokeWidth="3" />
+            <ellipse cx="302" cy="388" rx="22" ry="8" fill="#6b4a2f" />
+            <rect x="282" y="372" width="40" height="18" rx="6" fill="#fff" stroke="#e0d3bd" strokeWidth="2" />
+            {/* ring light and its stand */}
+            <path d="M356 216v176" stroke="#2a332f" strokeWidth="6" strokeLinecap="round" />
+            <circle className="sv-ring" cx="356" cy="168" r="38" fill="none" stroke="#fff6dc" strokeWidth="11" />
+            {/* creator B, with the ring light */}
+            <rect x="262" y="246" width="64" height="130" rx="28" fill="#1c2420" />
+            <circle cx="294" cy="216" r="24" fill="#2b2420" />
+            <path d="M322 270l30-40" stroke="#1c2420" strokeWidth="14" strokeLinecap="round" />
+            {/* creator A, filming with the phone */}
+            <rect x="64" y="252" width="68" height="124" rx="30" fill="#007a3d" />
+            <circle cx="98" cy="222" r="24" fill="#14201b" />
+            <path d="M124 280l54 14" stroke="#007a3d" strokeWidth="15" strokeLinecap="round" />
+            <g transform="rotate(14 190 292)">
+              <rect x="172" y="262" width="26" height="46" rx="6" fill="#0b0f0d" />
+              <rect x="175" y="266" width="20" height="36" rx="3" fill="#2a3a33" />
+              <circle className="sv-recdot" cx="185" cy="274" r="3.2" fill="#ff5a4d" />
+            </g>
+            <path className="sv-beam" d="M196 292L236 372" stroke="#00e676" strokeWidth="2" strokeDasharray="5 6" fill="none" />
           </svg>
-          <div className="sv__media">
-            <Photo name="reel" />
-          </div>
+          <span className="sv-food">
+            <Croissant />
+          </span>
           <span className="sv__badge">Guion · Edición · Pauta gestionada</span>
-          <p className="sv-msg">
-            <WhatsAppLogo size={22} />
-            <span>
-              <b>Desde tu Reel</b>
-              ¿Tienen mesa para 4 hoy?
-            </span>
-          </p>
+          <span className="sv-rec">
+            <i />
+            REC
+          </span>
+          <p className="sv-cmt sv-cmt--a">¡Quiero ir!</p>
+          <p className="sv-cmt sv-cmt--b">¿Tienen mesa para 4?</p>
+          {[0, 1, 2].map((h) => (
+            <i key={h} className="sv-heart" style={{ "--h": h } as React.CSSProperties}>
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M12 21s-7.5-4.6-9.6-9.1C.8 8.4 2.7 5 6 5c2.2 0 3.5 1.3 4.5 2.7h3C14.5 6.3 15.8 5 18 5c3.3 0 5.2 3.4 3.6 6.9C19.5 16.4 12 21 12 21z" fill="currentColor" />
+              </svg>
+            </i>
+          ))}
           <Tag>Ejemplo</Tag>
         </>
       )}
@@ -435,6 +432,32 @@ export default function ServiceVisual({ kind }: { kind: VisualKind }) {
             </div>
           </dl>
           <Tag>Datos ilustrativos</Tag>
+        </>
+      )}
+
+      {kind === "vision" && (
+        <>
+          <div className="sv__media">
+            <Photo name="vision" />
+          </div>
+          {PEOPLE.map(([l, t, id], i) => (
+            <span key={id} className="ov-frame sv-lock" style={{ ...at({ l, t }), "--i": i } as React.CSSProperties}>
+              <b className="t-data">{id}</b>
+            </span>
+          ))}
+          {TABLES.map((tb, i) => (
+            <span key={tb.id} className="ov-table sv-lock" style={{ ...at(tb), "--i": 8 + i } as React.CSSProperties}>
+              <span className="ov-table__tag t-data">
+                <b>
+                  {tb.id} · {tb.min}
+                  {NB}min
+                </b>
+                {tb.order}
+              </span>
+            </span>
+          ))}
+          <i className="sv-scan" />
+          <Tag>Simulación · sin caras ni nombres</Tag>
         </>
       )}
     </figure>

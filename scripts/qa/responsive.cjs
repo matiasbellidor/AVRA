@@ -76,7 +76,7 @@ fs.mkdirSync(OUT, { recursive: true });
       if (p === "/") {
         // The growth story (stage and card), the pillars one row at a time (on touch screens each
         // image plays once in view) and the price cards.
-        for (const sel of ["#historia .sg-wrap", "#servicio-webs", "#servicio-redes", "#servicio-tablero", "#inversion .pc-wrap"]) {
+        for (const sel of ["#historia .sg-wrap", "#servicio-webs", "#servicio-redes", "#servicio-tablero", "#servicio-vision", "#inversion .pc-wrap"]) {
           await page.evaluate((s) => {
             const el = document.querySelector(s);
             const r = el.getBoundingClientRect();

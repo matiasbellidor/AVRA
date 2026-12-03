@@ -12,32 +12,30 @@ const PILLARS: {
   kind: VisualKind;
   title: string;
   body: string;
-  href: string;
-  cta: string;
 }[] = [
   {
     id: "webs",
     kind: "tap",
     title: "Webs y landings a medida",
     body: "Landing page o sitio corporativo, pensados para el celular con un objetivo claro: que te escriban, reserven o compren.",
-    href: "/servicios/digital-experience",
-    cta: "Ver cómo trabajamos las webs",
   },
   {
     id: "redes",
-    kind: "water",
+    kind: "creators",
     title: "Contenido, redes y creadores",
     body: "Estrategia creativa, Reels de alto impacto, colaboraciones con influencers y campañas en Meta y Google que traen clientes reales.",
-    href: "/servicios/growth-marketing",
-    cta: "Ver cómo trabajamos las redes",
   },
   {
     id: "tablero",
     kind: "ascii",
     title: "Tablero de resultados",
     body: "Conectamos tu web y tus redes a un tablero simple para que sepas de dónde viene cada consulta y cuánto cuesta cada cliente.",
-    href: "/servicios/growth-marketing",
-    cta: "Ver qué medimos",
+  },
+  {
+    id: "vision",
+    kind: "vision",
+    title: "Computer Vision para tu local",
+    body: "Opcional, si tenés un local: cuánta gente entra, cuánto espera y cuánto dura cada mesa. Anónimo, sin reconocimiento facial.",
   },
 ];
 
@@ -48,7 +46,7 @@ export default function Services() {
         <header className="services__head">
           <SheetBar n="03" label="Qué hacemos" meta="Webs · Redes · Resultados" tone="light" />
           <Split id="servicios-title" className="t-h2 mt-10 max-w-[17ch] lg:mt-14" delay={0.08}>
-            Tres piezas que se combinan. <span className="em">Sumás las que te sirven.</span>
+            Cuatro piezas que se combinan. <span className="em">Sumás las que te sirven.</span>
           </Split>
         </header>
 

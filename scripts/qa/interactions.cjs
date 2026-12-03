@@ -70,7 +70,7 @@ async function newPage(browser, opts = {}) {
     const nums = await page.locator("main .sheetbar__n").allTextContents();
     ok("Sheets are numbered 01 to 07, in order, with no repeats", nums.join(",") === "01,02,03,04,05,06,07", nums.join(","));
     const mainTxt = await page.locator("main").innerText();
-    ok("The Home no longer pitches Computer Vision or its prices", !/Computer Vision/i.test(mainTxt) && !/3\.500|9\.500|2\.200/.test(mainTxt));
+    ok("Computer Vision is back as an optional pillar", /Computer Vision/i.test(mainTxt));
 
     // Growth story: four acts, steps to click, a stage that follows, a timer that stops when touched.
     const wrap = page.locator(".sg-wrap");
@@ -110,7 +110,7 @@ async function newPage(browser, opts = {}) {
 
     // Pillars (v4): three, one interactive image each, no prices (those come in 05).
     const pillars = await page.locator("#servicios .svc h3").allTextContents();
-    ok("Three pillars, each with its interactive image", pillars.length === 3 && (await page.locator("#servicios .svc .sv").count()) === 3, pillars.join(" | "));
+    ok("Four pillars, each with its interactive image", pillars.length === 4 && (await page.locator("#servicios .svc .sv").count()) === 4, pillars.join(" | "));
     ok("Pillars carry no price", !/USD/.test(await page.locator("#servicios").innerText()));
     // With a mouse, each image turns on under the pointer and off when it leaves.
     const sv = page.locator("#servicios .sv").first();
@@ -145,7 +145,7 @@ async function newPage(browser, opts = {}) {
     ok("Steps numeral: I (6 triangles) → star (18) → II (12), blended with difference", morph.on && morph.blend === "difference" && morph.n1 === 6 && morph.nMid === 18 && morph.n2 === 12, JSON.stringify(morph));
 
     // The 3D walkthrough is not on the Home any more (the story replaces it; the files stay in the repo).
-    ok("The 3D journey is on the Home with no Computer Vision overlay", (await page.locator(".journey__dot").count()) === 5 && (await page.locator(".journey__hud").count()) === 0);
+    ok("The 3D journey is on the Home with its Computer Vision reading", (await page.locator(".journey__dot").count()) === 5 && (await page.locator(".journey__hud").count()) === 1);
 
     // Work you can look at (03, before the prices): four cards with honest studio-demo labels,
     // a viewer that opens, closes with Escape and gives focus back.
@@ -197,10 +197,9 @@ async function newPage(browser, opts = {}) {
     await page.evaluate(() => document.getElementById("hablemos").scrollIntoView({ behavior: "instant" }));
     const close = page.locator("#hablemos");
     const closeTxt = await close.innerText();
-    ok("Close: two buttons (mail and form), no fake scarcity", (await close.locator('a[href="mailto:hola@avra.com.ar"].btn').count()) === 1 && (await close.getByRole("link", { name: "Completar formulario" }).count()) === 1 && !/Cupos limitados/i.test(closeTxt));
+    ok("Close: two buttons (mail and form), no fake scarcity", (await close.locator('a[href="mailto:avra.digital.studio@gmail.com"].btn').count()) === 1 && (await close.getByRole("link", { name: "Completar formulario" }).count()) === 1 && !/Cupos limitados/i.test(closeTxt));
     const wm = await page.evaluate(() => { const c = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const f = getComputedStyle(document.querySelector(".closing__l")).fill; return f; });
     ok("The embossed AVRA is not the paper colour (it can be seen)", wm !== "rgb(228, 236, 231)", wm);
-    ok("The old address is gone from the page", !(await page.content()).includes("avra.digital.studio"));
 
     // 3D isotype: loads only near the footer (the close sits within its 600 px margin, so it was
     // measured earlier, at the prices), then draws and can be dragged.
@@ -407,7 +406,7 @@ async function newPage(browser, opts = {}) {
     const still = await page.evaluate(() => {
       const s = document.getElementById("como-trabajamos");
       const nums = [...s.querySelectorAll(".stp__num")].filter((n) => getComputedStyle(n).visibility === "visible").length;
-      const water = getComputedStyle(document.querySelector(".sv--water .sv__media")).filter;
+      const water = getComputedStyle(document.querySelector(".sv--creators .sv-cmt")).opacity === "1" ? "none" : "hidden";
       const landing = getComputedStyle(document.querySelector(".sg-landing")).opacity;
       return { morph: s.hasAttribute("data-morph"), nums, water, landing };
     });

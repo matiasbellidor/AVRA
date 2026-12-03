@@ -77,7 +77,7 @@ export default function Isotype3D() {
         pivot.quaternion.premultiply(q.setFromAxisAngle(Y, ay));
         pivot.quaternion.premultiply(q.setFromAxisAngle(X, ax));
       };
-      const IDLE = reduce ? 0 : 0.004; // idle spin around the vertical axis, rad/frame
+      const IDLE = 0; // at rest it stays in its starting pose (the idle spin made the return look like it never happened)
       // Reset (Matías, 2026-12-02): the logo goes back to its starting pose by itself 2 s after the
       // person lets go of it (and still on tapping the "drag to turn" hint, as a fallback): a slerp
       // with ease-out, never a snap, then it holds still for a moment before the idle spin resumes.
@@ -153,6 +153,8 @@ export default function Isotype3D() {
         if (reduce || !visible) return;
         vx += d * 0.00012;
         vy += d * 0.0002;
+        clearTimeout(autoBack);
+        autoBack = window.setTimeout(() => resetRef.current?.(), AUTO_BACK_MS + 400); // a scroll push comes back too
         kick();
       };
       canvas.addEventListener("pointerdown", down);

@@ -25,10 +25,8 @@ export const SITE = {
     short: "Agendar diagnóstico",
     href: `https://wa.me/5491168300606?text=${encodeURIComponent("Hola AVRA, quiero agendar el diagnóstico gratuito de 15 minutos.")}`,
   },
-  // AVRA's studio address, defined once. Until 2026-12-02 it was avra.digital.studio@gmail.com (given by
-  // Matías in the redesign brief). The v4 brief asks for hola@avra.com.ar everywhere: check that the
-  // mailbox exists before publishing (the old address is the fallback: change this one line).
-  email: "hola@avra.com.ar",
+  // AVRA's studio address (the one Matías gave in the redesign brief), defined once.
+  email: "avra.digital.studio@gmail.com",
   // Form where people leave their details (Matías will send the link; until then it points to /contacto).
   formUrl: "/contacto",
   country: "Argentina",

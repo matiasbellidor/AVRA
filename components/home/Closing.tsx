@@ -1,4 +1,6 @@
 import Split from "../fx/Split";
+import GmailLogo from "../GmailLogo";
+import GoogleFormsLogo from "../GoogleFormsLogo";
 import { WORDMARK } from "../brand/paths";
 import { SITE } from "@/content/site";
 
@@ -22,17 +24,6 @@ const LETTERS = (() => {
   return groups.map((g) => g.d);
 })();
 
-const MailIcon = () => (
-  <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
-    <path d="M3 5.5h14v9H3zM3.5 6l6.5 5 6.5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-  </svg>
-);
-const FormIcon = () => (
-  <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
-    <path d="M5 3h10v14H5zM7.5 7h5M7.5 10h5M7.5 13h3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-  </svg>
-);
-
 export default function Closing() {
   return (
     <section id="hablemos" className="closing sheet on-light relative isolate overflow-hidden" data-spotlight aria-labelledby="hablemos-title">
@@ -51,11 +42,11 @@ export default function Closing() {
         </p>
         <div data-reveal style={{ "--d": "0.5s" } as React.CSSProperties} className="closing__btns">
           <a href={`mailto:${SITE.email}`} className="btn btn-primary btn-lg closing__btn" data-magnetic data-cta="Escribir un mail" data-where="closing">
-            <MailIcon />
+            <GmailLogo size={26} />
             Escribinos por mail
           </a>
           <a href={SITE.formUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-lg closing__btn" data-magnetic data-cta="Completar formulario" data-where="closing">
-            <FormIcon />
+            <GoogleFormsLogo size={26} />
             Completar formulario
           </a>
         </div>

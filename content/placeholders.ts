@@ -7,7 +7,7 @@ export const PLACEHOLDERS = {
   FOTO_URL: { value: "[FOTO_URL]", where: "Home · Equipo (foto del fundador)" },
   LINKEDIN_URL: { value: "[LINKEDIN_URL]", where: "Home · Equipo, footer" },
   // Resolved 2026-12-01: the studio address is SITE.email (content/site.ts).
-  EMAIL_CONTACTO: { value: "hola@avra.com.ar", where: "Footer, cierre de la Home, /contacto, /privacidad" },
+  EMAIL_CONTACTO: { value: "avra.digital.studio@gmail.com", where: "Footer, cierre de la Home, /contacto, /privacidad" },
   HANDLE_INSTAGRAM: { value: "[HANDLE_INSTAGRAM]", where: "No se enlaza hasta que exista la cuenta" },
   CIUDADES_FOCO: { value: "[CIUDADES_FOCO]", where: "/planes FAQ, /contacto" },
   SLA_RESPUESTA: { value: "[SLA_RESPUESTA]", where: "CTA final, /contacto, mensaje de éxito" },

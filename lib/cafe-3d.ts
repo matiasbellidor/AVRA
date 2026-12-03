@@ -133,20 +133,22 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
     }
   });
   // The street beat (2026-12-02 v5): two identical shops side by side, one with no website and one with.
-  const chip = (text: string, bg: string, fg: string, dot: string) =>
+  const chip = (text: string, bg: string, fg: string, dot: string, size = 50) =>
     canvasTexture(THREE, 512, 128, (g) => {
       g.fillStyle = bg;
       g.beginPath(); g.roundRect(8, 16, 496, 96, 48); g.fill();
       g.fillStyle = dot;
       g.beginPath(); g.arc(64, 64, 14, 0, Math.PI * 2); g.fill();
       g.fillStyle = fg;
-      g.font = `700 50px ${F}`;
+      g.font = `700 ${size}px ${F}`;
       g.textBaseline = "middle";
       g.fillText(text, 94, 68);
     });
   const noWebTex = chip("Sin web", "#3a2523", "#f3d9d5", "#d9776c");
   const webTex = chip("tulocal.com.ar", "#0b0f0d", "#f8f8f6", "#00e676");
-  disposables.push(noWebTex, webTex);
+  const thinkTex = chip("¿Y los clientes?", "#3a2523", "#f3d9d5", "#d9776c", 44);
+  const lookTex = chip("¡Van al de al lado!", "#3a2523", "#f3d9d5", "#d9776c", 38);
+  disposables.push(noWebTex, webTex, thinkTex, lookTex);
   // The first beat (Matías, 2026-12-02 v3: "una persona viendo su página web, se interesa en el
   // producto y entra al local"): a hand holds a phone with the café's own website. The page scrolls
   // from the product to the "Cómo llegar" button, the thumb taps it, the map opens, and the camera
@@ -480,6 +482,12 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
   box(M.mint, 4.6, 0.04, 0.02, -2.2, 0.9, -6.84);
   box(M.metal, 0.42, 0.26, 0.36, -0.55, 1.07, -7.3);
   box(M.glass, 1.4, 0.45, 0.8, -3.6, 1.07, -7.3);
+  for (let k = 0; k < 5; k++) {
+    const g = new THREE.TorusGeometry(0.07, 0.034, 6, 9, 4.1);
+    g.rotateX(-Math.PI / 2);
+    g.translate(-4.1 + k * 0.25, 1.13, -7.3 + (k % 2 ? 0.12 : -0.1));
+    put(lam(0xd9954a), g);
+  }
   box(M.metal, 0.8, 0.6, 0.5, -1.7, 1.07, -7.6);
   box(M.wood, 4.4, 0.06, 0.4, -2.2, 2.2, -8.7);
   box(M.wood, 4.4, 0.06, 0.4, -2.2, 1.6, -8.7);
@@ -494,6 +502,50 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
   const TABLES: [number, number][] = [[-3.3, -2.1], [2.5, -1.9], [3.3, -4.4], [-3.3, -4.8], [2.6, -6.9]];
   const seated: { x: number; z: number; face: number }[] = [];
   const tables: CvTable[] = [];
+  // food and drink on the tables (v5: "dale más vida"): coffee with steam, croissants, a sandwich, a slice of
+  // cake and orange juice; every table is a little different
+  const breadMat = lam(0xd9954a);
+  const coffeeMat = lam(0x5a3920);
+  const cakeMat = lam(0xe9a3a8);
+  const juiceMat = lam(0xf08a24);
+  const lettuceMat = lam(0x5fae4a);
+  const steamMat = basic(0xffffff, { transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending });
+  const steam: { mesh: T.Mesh; phase: number }[] = [];
+  const addMug = (cx: number, cz: number, ph: number) => {
+    cyl(M.cream, 0.11, 0.1, 0.015, cx, 0.79, cz, 12);
+    cyl(M.cream, 0.065, 0.05, 0.09, cx, 0.805, cz, 10);
+    cyl(coffeeMat, 0.058, 0.058, 0.01, cx, 0.89, cz, 10);
+    box(M.cream, 0.03, 0.05, 0.02, cx + 0.085, 0.82, cz);
+    for (let k = 0; k < 2; k++) {
+      const geo = new THREE.CylinderGeometry(0.012, 0.03, 0.22, 6, 1, true);
+      disposables.push(geo);
+      const mesh = new THREE.Mesh(geo, steamMat);
+      mesh.position.set(cx + (k ? 0.015 : -0.015), 1.0, cz);
+      scene.add(mesh);
+      steam.push({ mesh, phase: ph + k * 0.5 });
+    }
+  };
+  const addPlate = (cx: number, cz: number, kind: number) => {
+    cyl(M.cream, 0.17, 0.15, 0.02, cx, 0.79, cz, 14);
+    if (kind === 0) {
+      // croissant: a fat arc of dough
+      const g = new THREE.TorusGeometry(0.085, 0.042, 6, 10, 4.1);
+      g.rotateX(-Math.PI / 2);
+      g.translate(cx, 0.86, cz);
+      put(breadMat, g);
+    } else if (kind === 1) {
+      box(breadMat, 0.24, 0.045, 0.15, cx, 0.81, cz);
+      box(lettuceMat, 0.26, 0.02, 0.17, cx, 0.855, cz);
+      box(breadMat, 0.24, 0.045, 0.15, cx, 0.875, cz);
+    } else {
+      const g = new THREE.CylinderGeometry(0.11, 0.11, 0.075, 10, 1, false, 0, 1.25);
+      g.translate(cx, 0.855, cz);
+      put(cakeMat, g);
+      const t = new THREE.CylinderGeometry(0.112, 0.112, 0.012, 10, 1, false, 0, 1.25);
+      t.translate(cx, 0.9, cz);
+      put(M.cream, t);
+    }
+  };
   TABLES.forEach(([x, z], i) => {
     cyl(M.metal, 0.22, 0.26, 0.03, x, 0.015, z, 12);
     cyl(M.metal, 0.05, 0.05, 0.72, x, 0.03, z, 6);
@@ -507,6 +559,11 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
       // most chairs are taken
       if ((i + (s > 0 ? 1 : 0)) % 3 !== 2) seated.push({ x: cx, z, face: -s });
     }
+    // what is on this table
+    addMug(x - 0.3, z + 0.12, i * 0.31);
+    if (i % 3 === 0) { addPlate(x + 0.22, z - 0.08, 0); addMug(x + 0.3, z + 0.18, i * 0.31 + 0.4); }
+    else if (i % 3 === 1) { addPlate(x + 0.22, z - 0.08, 1); cyl(juiceMat, 0.045, 0.04, 0.12, x + 0.05, 0.79, z + 0.2, 8); }
+    else { addPlate(x + 0.22, z - 0.08, 2); addPlate(x - 0.12, z - 0.2, 0); }
     tables.push({ id: `Mesa ${i + 1}`, x, z, busy: [0, 1].some((k) => (i + k) % 3 !== 2) });
     // pendant
     box(M.metal, 0.02, H - 3.05, 0.02, x, 3.05, z);
@@ -589,6 +646,42 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
   };
   // the client we follow from the phone to the till (Mint bag: she found the café on her phone)
   const client = walker(M.people[0], M.mint);
+  // The owner of the shop with no website: stands at his door, head down and hands up, nobody comes
+  // in ("¿Y los clientes?"); then he looks up at the street and sees everyone going next door
+  // ("¡Van al de al lado!"). A few people walk into the café while he looks.
+  const mgrMat = lam(C.people[2], { emissive: new THREE.Color(0x7a6a46), emissiveIntensity: 0.65 });
+  const manager = walker(mgrMat);
+  manager.position.set(-10.7, 0.12, 1.0);
+  const bubble = (tex: T.Texture) => {
+    const m = new THREE.Mesh(own(new THREE.PlaneGeometry(2.6, 0.65)), basic(0xffffff, { map: tex, transparent: true, opacity: 0, depthWrite: false }));
+    m.position.set(-10.7, 2.75, 1.1);
+    scene.add(m);
+    return m;
+  };
+  // light on him, so the story reads: a warm spot above his head, a visible shaft of light and a halo
+  const mgrLight = new THREE.PointLight(0xffe2a8, 0, 9, 1.3);
+  mgrLight.position.set(-10.7, 3.3, 2.0);
+  scene.add(mgrLight);
+  const beamMat = basic(0xffe9b0, { transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const beam = new THREE.Mesh(own(new THREE.ConeGeometry(1.25, 3.4, 24, 1, true)), beamMat);
+  beam.position.set(-10.7, 1.75, 1.0);
+  scene.add(beam);
+  const halo = new THREE.Mesh(own(new THREE.CircleGeometry(1.3, 28).rotateX(-Math.PI / 2)), basic(0xffe9b0, { transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.position.set(-10.7, 0.16, 1.0);
+  scene.add(halo);
+  const thinkBubble = bubble(thinkTex);
+  const lookBubble = bubble(lookTex);
+  for (const sx of [-1, 1]) {
+    const arm = new THREE.Mesh(own(new THREE.BoxGeometry(0.1, 0.5, 0.1)), mgrMat);
+    arm.position.set(sx * 0.22, 1.35, 0.02);
+    arm.name = "arm";
+    manager.add(arm);
+  }
+  const crowd = [0, 1, 2].map((i) => {
+    const w = walker(M.people[(i + 1) % M.people.length]);
+    w.visible = false;
+    return w;
+  });
   const passers = [0, 1, 2, 3].map((i) => ({ obj: walker(M.people[(i + 1) % M.people.length]), speed: 1.1 + (i % 2) * 0.35, lane: i % 2 ? 15.4 : 2.9, off: i * 13, dir: i % 2 ? -1 : 1 }));
   // the outside queue of the last beat (more clients than before)
   const outside = [0, 1, 2, 3].map((i) => {
@@ -786,6 +879,43 @@ export function buildCafe(THREE: Three, mergeGeometries: Merge, opts: { font: st
       w.visible = g > 0.001;
       w.scale.setScalar(Math.max(0.001, g));
     });
+    // steam over the cups
+    for (const sp of steam) {
+      const f = (time * 0.32 + sp.phase) % 1;
+      sp.mesh.position.y = 0.95 + f * 0.32;
+      sp.mesh.scale.set(1 + f * 0.8, 1, 1 + f * 0.8);
+      (sp.mesh.material as T.MeshBasicMaterial).opacity = 0.3 * (1 - f);
+    }
+    // the owner next door and the people going into the café
+    {
+      const vis = ss(0.12, 0.15, p) * (1 - ss(0.4, 0.43, p));
+      const look = ss(0.205, 0.23, p);
+      manager.visible = vis > 0.01;
+      manager.scale.setScalar(Math.max(0.001, vis));
+      manager.rotation.x = (1 - look) * 0.22;
+      manager.rotation.z = (1 - look) * Math.sin(time * 9) * 0.035;
+      manager.rotation.y = lerp(0, Math.PI * 0.36, look);
+      manager.children.forEach((c) => {
+        if (c.name === "arm") {
+          c.position.y = lerp(1.62, 1.35, look); // hands on his head, then down
+          c.rotation.z = (c.position.x > 0 ? -1 : 1) * lerp(0.55, 0.1, look);
+        }
+      });
+      const glow = vis * ss(0.13, 0.17, p) * (1 - ss(0.3, 0.34, p));
+      mgrLight.intensity = 22 * glow * (0.85 + 0.15 * Math.sin(time * 5));
+      beamMat.opacity = 0.2 * glow;
+      (halo.material as T.MeshBasicMaterial).opacity = 0.35 * glow;
+      beam.visible = halo.visible = glow > 0.01;
+      (thinkBubble.material as T.MeshBasicMaterial).opacity = (1 - look) * vis * ss(0.15, 0.17, p);
+      (lookBubble.material as T.MeshBasicMaterial).opacity = look * vis * (1 - ss(0.3, 0.33, p));
+      crowd.forEach((w, i) => {
+        const k = clamp((p - (0.17 + i * 0.035)) / 0.08);
+        w.visible = k > 0 && k < 1;
+        w.position.set(lerp(5.8 + i * 1.3, 0.4, k), 0.12, lerp(2.5, 0.5, k));
+        w.rotation.y = k < 0.8 ? -Math.PI / 2 : Math.PI;
+        w.children[0].position.y = 0.7 + Math.abs(Math.sin(time * 6 + i * 2)) * 0.035;
+      });
+    }
     // the client
     const c = clientAt(p);
     client.position.set(c.x, c.z > 0 ? 0.12 : 0.015, c.z);

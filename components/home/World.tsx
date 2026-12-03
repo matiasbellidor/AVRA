@@ -11,12 +11,12 @@ export default function World() {
   return (
     <section id="recorrido" className="world sheet on-dark relative" aria-labelledby="recorrido-title">
       <div className="wrap world__head">
-        <SheetBar n="02" label="Recorrido" meta="Web → calle → local → resultados" />
+        <SheetBar n="02" label="Recorrido" meta="Web → calle → local → datos" />
         <Split id="recorrido-title" className="t-h2 mt-10 max-w-[18ch] lg:mt-14" delay={0.08}>
           Del clic al cliente. <span className="em">Así trabaja todo junto.</span>
         </Split>
         <p data-reveal style={{ "--d": "0.3s" } as React.CSSProperties} className="t-lead mt-6 max-w-[54ch] text-muted-dark">
-          Bajá despacio: tu web y tus redes traen a la persona, Google la lleva a la puerta, y los números te dicen qué funcionó.
+          Bajá despacio: tu web y tus redes traen a la persona, Google la lleva a la puerta, y los datos te dicen qué funcionó.
         </p>
       </div>
       <ol className="world__fallback wrap grid gap-16 py-24">
@@ -36,7 +36,7 @@ export default function World() {
           </li>
         ))}
       </ol>
-      <Journey3D beats={WORLD_SECTIONS.map(({ label, eyebrow, title, body, tags }) => ({ label, eyebrow, title, body, tags }))} />
+      <Journey3D vision beats={WORLD_SECTIONS.map(({ label, eyebrow, title, body, tags }) => ({ label, eyebrow, title, body, tags }))} />
     </section>
   );
 }

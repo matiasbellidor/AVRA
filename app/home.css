@@ -457,7 +457,7 @@ html:not(.intro-seen) .hero { --hd: 820ms; } /* first visit: start while the int
   --sheet-bg:
     radial-gradient(48% 26% at 96% 2%, rgba(0, 230, 118, 0.13), transparent 70%),
     linear-gradient(180deg, var(--avra-paper) 0%, var(--avra-paper) 20%, var(--avra-mist) 100%);
-  padding-block: clamp(96px, 12vw, 176px) clamp(80px, 10vw, 140px);
+  padding-block: clamp(96px, 12vw, 176px) clamp(32px, 4vw, 56px);
 }
 .services__head { margin-bottom: clamp(48px, 6vw, 88px); }
 .services__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(11, 15, 13, 0.12); }
@@ -563,6 +563,47 @@ html:not(.intro-seen) .hero { --hd: 820ms; } /* first visit: start while the int
 }
 .sv-msg span { display: grid; gap: 0.15em; }
 .sv-msg b { font-size: 0.82em; color: var(--avra-mint-ink); }
+
+/* creators: two faceless creators filming a croissant in a local (flat vector); hover brings the REC,
+   the hearts and the comments in */
+.sv--creators { background: #f1ece3; }
+.sv-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sv-food { position: absolute; z-index: 1; left: 33%; top: 66%; width: 34%; }
+.sv-food svg { display: block; width: 100%; height: auto; }
+.sv-rec { position: absolute; z-index: 3; left: 4cqw; top: 13cqw; display: inline-flex; align-items: center; gap: 0.6em; padding: 1.2cqw 2.4cqw; border-radius: 999px; background: rgba(11, 15, 13, 0.82); color: #fff; font-size: clamp(9px, 2.3cqw, 12px); font-weight: 700; letter-spacing: 0.1em; }
+.sv-rec i { width: 0.8em; height: 0.8em; border-radius: 50%; background: #ff5a4d; }
+.sv-cmt { position: absolute; z-index: 3; padding: 1.6cqw 3cqw; border-radius: 3cqw; background: #fff; box-shadow: 0 2cqw 5cqw -2cqw rgba(11, 15, 13, 0.4); font-size: clamp(10px, 3cqw, 14px); font-weight: 600; color: var(--avra-deep-black); }
+.sv-cmt--a { left: 30cqw; top: 22cqw; }
+.sv-cmt--b { left: 22cqw; top: 31cqw; }
+.sv-heart { position: absolute; z-index: 3; left: calc(34cqw + var(--h) * 8cqw); top: 52cqw; width: 6cqw; color: #ff5a7a; opacity: 0; }
+.sv-heart svg { display: block; width: 100%; height: auto; }
+
+/* vision (a simulation): frames lock onto people and tables one after another, then a scan passes once */
+.ov-frame { --c: #00e676; --l: 2.4cqw; --t: 2px; position: absolute; width: 8.5cqw; height: 8.5cqw; transform: translate(-50%, -50%); background: linear-gradient(var(--c), var(--c)) 0 0 / var(--l) var(--t), linear-gradient(var(--c), var(--c)) 0 0 / var(--t) var(--l), linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) var(--t), linear-gradient(var(--c), var(--c)) 100% 0 / var(--t) var(--l), linear-gradient(var(--c), var(--c)) 0 100% / var(--l) var(--t), linear-gradient(var(--c), var(--c)) 0 100% / var(--t) var(--l), linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) var(--t), linear-gradient(var(--c), var(--c)) 100% 100% / var(--t) var(--l); background-repeat: no-repeat; }
+.ov-frame b { position: absolute; left: 0; bottom: calc(100% + 0.6cqw); padding: 0.3cqw 0.9cqw; border-radius: 3px; background: rgba(11, 15, 13, 0.88); color: var(--avra-mint); font-size: clamp(7px, 1.9cqw, 11px); font-weight: 500; white-space: nowrap; }
+.ov-table { position: absolute; border: 2px dashed rgba(248, 248, 246, 0.85); background: rgba(0, 230, 118, 0.08); }
+.ov-table__tag { position: absolute; left: -2px; top: calc(100% + 0.8cqw); display: grid; gap: 0.3cqw; padding: 0.9cqw 1.4cqw; border-radius: 0.9cqw; background: var(--avra-cream); color: #0b0f0d; font-size: clamp(8px, 2.1cqw, 12px); line-height: 1.25; white-space: nowrap; }
+.ov-table__tag b { font-weight: 700; }
+.sv--vision .ov-frame, .sv--vision .ov-table { z-index: 2; }
+.sv--vision::after { opacity: 0.35; }
+.sv-scan { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 16%; background: linear-gradient(180deg, transparent, rgba(0, 230, 118, 0.14) 80%, rgba(0, 230, 118, 0.55)); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sv-cmt { transition: opacity 0.4s var(--ease-out), transform 0.6s var(--ease-spring); }
+  .sv--creators[data-ready]:not(.is-on) .sv-cmt { opacity: 0; transform: translateY(2cqw) scale(0.94); }
+  .sv--creators.is-on .sv-cmt--b { transition-delay: 0.5s; }
+  .sv--creators.is-on .sv-heart { animation: sv-heart 1.8s ease-out calc(0.3s + var(--h) * 0.45s) both; }
+  .sv--creators.is-on .sv-recdot { animation: sv-blink 0.5s steps(2) 4; }
+  .sv--creators.is-on .sv-ring { animation: sv-ringglow 1.4s ease-out 1; }
+  .sv--vision .ov-frame { transition: opacity 0.35s var(--ease-out), transform 0.55s var(--ease-spring); transition-delay: calc(var(--i) * 70ms); }
+  .sv--vision .ov-table { transition: opacity 0.4s var(--ease-out), transform 0.6s var(--ease-spring); transition-delay: calc(var(--i) * 70ms); }
+  .sv--vision[data-ready]:not(.is-on) .ov-frame { opacity: 0; transform: translate(-50%, -50%) scale(1.8); transition-delay: 0s; }
+  .sv--vision[data-ready]:not(.is-on) .ov-table { opacity: 0; transform: scale(1.15); transition-delay: 0s; }
+  .sv--vision.is-on .sv-scan { animation: sv-scan 1.8s var(--ease-out) 0.2s both; }
+}
+@keyframes sv-heart { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-18cqw) scale(1.2); } }
+@keyframes sv-blink { 50% { opacity: 0.15; } }
+@keyframes sv-ringglow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 236, 170, 0)); } 40% { filter: drop-shadow(0 0 14px rgba(255, 236, 170, 0.95)); } }
+@keyframes sv-scan { 0% { opacity: 0; transform: translateY(-100%); } 10%, 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(560%); } }
 
 /* ascii: the noise is drawn in characters; a lens under the cursor shows the chart beneath. Three
    figures stay on top, always legible (they are illustrative: the tag says so). */
