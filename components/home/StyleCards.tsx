@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { STYLE_DEMOS, type StyleDemo } from "@/content/media-config";
 
-// Three "style example" cards (03/04 Proyectos): the live page of a demo site, embedded and scaled to the
+// Five cards, one format (04 Proyectos): three style examples and two real landings: the live page of a demo site, embedded and scaled to the
 // card, with its screenshot underneath. The iframe is only created when the card is near the screen
 // (nothing loads below the fold) and fades in over the screenshot once it has loaded; if the site refuses
 // to be embedded (`embed: false`) or never answers, the screenshot stays. The preview is not interactive
@@ -59,7 +59,7 @@ function Card({ d }: { d: StyleDemo }) {
             onLoad={() => setLoaded(true)}
           />
         )}
-        <span className="style-card__tag t-data">Ejemplo de estilo</span>
+        <span className="style-card__tag t-data" data-real={d.real ? "true" : "false"}>{d.real ? "Proyecto real" : "Ejemplo de estilo"}</span>
       </div>
       <div className="style-card__meta">
         <h3 className="t-h3">{d.business}</h3>
