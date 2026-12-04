@@ -3,7 +3,7 @@ import { SITE } from "@/content/site";
 import { SERVICES } from "@/content/services";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/planes", "/contacto", "/privacidad", ...SERVICES.map((s) => `/servicios/${s.slug}`)];
+  const pages = ["", "/planes", "/contacto", "/servicios-personales", "/privacidad", ...SERVICES.map((s) => `/servicios/${s.slug}`)];
   return pages.map((p) => ({
     url: `${SITE.url}${p}`,
     changeFrequency: "monthly",

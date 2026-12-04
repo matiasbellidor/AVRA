@@ -14,6 +14,8 @@ export default function Header() {
   const pathname = usePathname();
   const [svcOpen, setSvcOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // The Home opens on a dark hero and a dark story: the header is dark while either is under it.
+  const [dark, setDark] = useState(pathname === "/");
   const svcRef = useRef<HTMLDivElement>(null);
   const svcBtn = useRef<HTMLButtonElement>(null);
   const hoverOpened = useRef(false);
@@ -31,13 +33,15 @@ export default function Header() {
     setMenuOpen(false);
   }
 
-  // Reading progress: written to the bar element only (no :root writes).
+  // Reading progress (written to the bar element only) and the header tone over the hero.
   useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       barRef.current?.style.setProperty("--p", String(max > 0 ? Math.min(1, window.scrollY / max) : 0));
+      // dark while a dark section (the hero, the story) is under the bar
+      setDark([...document.querySelectorAll(".hero, .story")].some((el) => { const b = el.getBoundingClientRect(); return b.top < 36 && b.bottom > 36; }));
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -48,7 +52,7 @@ export default function Header() {
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [pathname]);
 
   // Services dropdown: Escape and outside click close it.
   useEffect(() => {
@@ -91,11 +95,11 @@ export default function Header() {
 
   return (
     <MotionProvider>
-    <header className="site-header on-light fixed inset-x-0 top-0 z-50 bg-transparent text-ink">
+    <header data-tone={dark ? "dark" : "light"} className="site-header on-light fixed inset-x-0 top-0 z-50 bg-transparent text-ink">
       <div className="site-header__glass absolute inset-0" aria-hidden="true" />
       <div className="wrap relative flex h-[var(--header-h)] items-center justify-between gap-6">
         <Link href="/" className="flex items-center rounded-md" aria-label="AVRA, ir al inicio">
-          <Lockup tone="light" className="h-[26px] w-auto" />
+          <Lockup tone={dark ? "dark" : "light"} className="h-[26px] w-auto" />
         </Link>
 
         <nav aria-label="Principal" className="hidden lg:block">
@@ -127,7 +131,7 @@ export default function Header() {
                       setSvcOpen(true);
                     }
                   }}
-                  className={`nav-pill__item flex min-h-10 items-center gap-2 px-4 text-[15px] font-medium ${pathname.startsWith("/servicios") ? "is-current" : ""}`}
+                  className={`nav-pill__item flex min-h-10 items-center gap-2 px-4 text-[15px] font-medium ${pathname.startsWith("/servicios/") ? "is-current" : ""}`}
                 >
                   Servicios
                   <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" className={`transition-transform ${svcOpen ? "rotate-180" : ""}`}>

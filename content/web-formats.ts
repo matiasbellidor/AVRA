@@ -1,73 +1,94 @@
-// The two web formats AVRA sells, as in the commercial proposal (plan Presencia = landing, plan Negocio
-// = corporate site of up to 5 pages). Prices are "desde", in USD, without VAT. The payment terms come
-// from the proposal too: projects are paid 50 % at the start and 50 % at launch. Nothing here is
-// invented: the "50 % to start" figure is half of the "desde" price.
+// The three pricing tiers (2026-12-03), mapped to the commercial proposal's plans: Esencial = plan
+// Presencia (landing), Crecimiento = plan Negocio (site of up to 5 pages, the value anchor), Escala =
+// plan Integral. Prices are "desde", in USD, without VAT, and all of them are the proposal's own
+// (550, 790, 9.500 and 2.200 per month). Web projects are paid 50 % at the start and 50 % at launch
+// (the "50 % to start" figure is half of the "desde" price). Every tier states the same delivery.
 import { usd } from "@/lib/format";
 
-export type WebFormat = {
-  id: "landing" | "corporativo";
+export const DELIVERY = "Entrega en un máximo de 2\u00A0semanas desde el kick-off";
+
+export type Tier = {
+  id: "esencial" | "crecimiento" | "escala";
   tab: string;
   name: string;
-  kicker: string;
+  alias: string;
+  /** who it fits, never a popularity claim */
+  badge: string;
   lead: string;
-  promise: string;
   price: number;
+  /** extra line under the price (the monthly fee of the top tier) */
+  priceExtra?: string;
+  /** half to start, when the project is paid 50/50 */
+  split: boolean;
+  splitNote?: string;
   plan: string;
   planHref: string;
   cta: string;
   msg: string;
-  /** what you get, four lines at most (the first thing a phone screen has to show) */
-  perks: string[];
-  /** who it fits, never a popularity claim */
-  badge: string;
-  /** the anchor: what the step up costs, computed from the two prices */
+  /** the anchor: what the step up costs, computed from the prices */
   step?: string;
+  featured?: boolean;
 };
 
-export const LANDING_PRICE = 550;
-export const SITE_PRICE = 790;
-
-export const FORMATS: WebFormat[] = [
+export const TIERS: Tier[] = [
   {
-    id: "landing",
-    tab: "Landing",
-    name: "Landing page profesional",
-    kicker: "Formato A",
-    lead: "Ideal para empezar rápido y captar consultas.",
-    promise: "Una página con un solo objetivo: que te escriban, reserven o compren.",
-    price: LANDING_PRICE,
+    id: "esencial",
+    tab: "Esencial",
+    name: "Esencial",
+    alias: "Launch",
+    badge: "Para empezar rápido",
+    lead: "Una landing con un solo objetivo: que te escriban, reserven o compren.",
+    price: 550,
+    split: true,
     plan: "Plan Presencia",
     planHref: "/planes#presencia",
     cta: "Quiero una landing",
-    msg: "Hola AVRA, quiero una landing page profesional.",
-    perks: ["1 página con un solo objetivo", "Diseño a medida, pensado primero para el celular", "SEO técnico base y analítica de visitas y consultas", "Online en 2 semanas desde el kick-off"],
-    badge: "Para empezar rápido",
+    msg: "Hola AVRA, quiero la landing Esencial.",
   },
   {
-    id: "corporativo",
-    tab: "Sitio web",
-    name: "Sitio corporativo",
-    kicker: "Formato B",
-    lead: "Hasta 5 páginas, SEO local en Google Maps y un panel para editarlo vos.",
-    promise: "Hasta 5 páginas para presentar la empresa entera y ordenar las consultas.",
-    price: SITE_PRICE,
+    id: "crecimiento",
+    tab: "Crecimiento",
+    name: "Crecimiento",
+    alias: "Conversion Pro",
+    badge: "Para convertir visitas en clientes",
+    lead: "Hasta 5 páginas, agenda o reservas y medición de cada clic que importa.",
+    price: 790,
+    split: true,
     plan: "Plan Negocio",
     planHref: "/planes#negocio",
-    cta: "Quiero un sitio corporativo",
-    msg: "Hola AVRA, quiero un sitio corporativo.",
-    perks: ["Hasta 5 páginas, con panel simple para editar textos y fotos", "SEO técnico y local (Google y Maps)", "Analítica con eventos: cada clic que importa", "2 rondas de cambios y 30 días de soporte"],
-    badge: "Para marcas con varios servicios",
-    step: `Solo ${usd(SITE_PRICE - LANDING_PRICE)} más que la landing.`,
+    cta: "Quiero Conversion Pro",
+    msg: "Hola AVRA, quiero el plan Crecimiento (Conversion Pro).",
+    step: `Solo ${usd(790 - 550)} más que Esencial.`,
+    featured: true,
+  },
+  {
+    id: "escala",
+    tab: "Escala",
+    name: "Escala",
+    alias: "Full Custom",
+    badge: "Para empresas con local físico",
+    lead: "Desarrollo a medida, crecimiento en redes y medición completa de tu negocio.",
+    price: 9500,
+    priceExtra: `+ desde ${usd(2200)} por mes`,
+    split: false,
+    splitNote: "El alcance y las cuotas se fijan por escrito en el diagnóstico gratis.",
+    plan: "Plan Integral",
+    planHref: "/planes#integral",
+    cta: "Quiero escalar",
+    msg: "Hola AVRA, quiero el plan Escala (Full Custom).",
   },
 ];
 
-// Rows of the full comparison (behind "Ver la comparación completa").
-export const ROWS: [string, string, string][] = [
-  ["Ideal para", "Un lanzamiento, un servicio puntual o una campaña de anuncios.", "Empresas, estudios y comercios con varios servicios, equipo o sucursales."],
-  ["Páginas", "1", "Hasta 5, con un panel simple para editar textos y fotos."],
-  ["Google", "SEO técnico base.", "SEO técnico y local (Google y Maps)."],
-  ["Contacto", "Formulario y WhatsApp.", "Formulario, WhatsApp y agenda o reservas."],
-  ["Medición", "Analítica básica: visitas y consultas.", "Analítica con eventos: cada clic que importa."],
-  ["Cambios", "1 ronda de cambios.", "2 rondas de cambios y 30 días de soporte."],
-  ["Mantenimiento", `Opcional, ${usd(45)} por mes.`, `Opcional, ${usd(70)} por mes.`],
+/** One shared list, so the three cards line up row by row. string = included, with the detail; true = included; false = not included. */
+export const FEATURES: { label: string; v: [string | boolean, string | boolean, string | boolean] }[] = [
+  { label: "Páginas", v: ["1 página, un solo objetivo", "Hasta 5, con panel simple de edición", "Desarrollo a medida e integraciones"] },
+  { label: "Diseño a medida, pensado primero para el celular", v: [true, true, true] },
+  { label: "SEO", v: ["Técnico base", "Técnico y local (Google y Maps)", "Técnico, local y performance"] },
+  { label: "Formulario y WhatsApp", v: [true, true, true] },
+  { label: "Agenda o reservas", v: [false, true, true] },
+  { label: "Analítica", v: ["Visitas y consultas", "Con eventos: cada clic que importa", "Con eventos y reporte mensual"] },
+  { label: "Cambios", v: ["1 ronda", "2 rondas y 30 días de soporte", "Soporte prioritario"] },
+  { label: "Estrategia, redes y anuncios (Meta y Google)", v: [false, false, true] },
+  { label: "Vision Intelligence en 1 local", v: [false, false, "Plazo propio, se fija tras visitar el local"] },
+  { label: "Mantenimiento", v: [`Opcional, ${usd(45)} por mes`, `Opcional, ${usd(70)} por mes`, "Incluido"] },
 ];

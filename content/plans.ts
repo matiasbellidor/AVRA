@@ -26,7 +26,7 @@ export const PLANS: Plan[] = [
     forWho: "Para quien necesita estar online ya.",
     initial: `desde ${usd(550)}`,
     monthly: `Mantenimiento opcional: ${usd(45)} por mes`,
-    webTime: "2 semanas",
+    webTime: "Entrega en un máximo de 2 semanas desde el kick-off",
     scope: [
       "Landing page o sitio de una página",
       "Diseño UI/UX responsive",
@@ -45,7 +45,7 @@ export const PLANS: Plan[] = [
     forWho: "Para negocios y profesionales que quieren convertir visitas en clientes.",
     initial: `desde ${usd(790)}`,
     monthly: `Mantenimiento opcional: ${usd(70)} por mes`,
-    webTime: "2 semanas",
+    webTime: "Entrega en un máximo de 2 semanas desde el kick-off",
     scope: [
       "Sitio de hasta 5 páginas",
       "UI/UX, SEO técnico y local, performance",
@@ -65,7 +65,7 @@ export const PLANS: Plan[] = [
     forWho: "Para empresas con local físico que quieren crecer y medir todo.",
     initial: `desde ${usd(9500)}`,
     monthly: `desde ${usd(2200)} por mes`,
-    webTime: "2 semanas (Vision Intelligence: plazo propio)",
+    webTime: "Entrega en un máximo de 2 semanas desde el kick-off (Vision Intelligence: plazo propio)",
     scope: [
       "Desarrollo web a medida e integraciones",
       "UI/UX completo, SEO técnico y performance",

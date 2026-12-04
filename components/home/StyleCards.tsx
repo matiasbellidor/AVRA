@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usd } from "@/lib/format";
-import { REAL_PROJECTS, TIERS, type StyleExample } from "@/content/style-examples";
+import { TIERS, type StyleExample } from "@/content/style-examples";
 
 // The card (preview, title, tier and price, one line on the style, "Ver demo") used by the category
 // showcase and by the two real projects. The preview is a live iframe scaled to the card, created only
@@ -81,17 +81,4 @@ export function PreviewCard({ title, style, url, shot, embed, alt, tier, price }
 export function ExampleCard({ e }: { e: StyleExample }) {
   const tier = TIERS.find((t) => t.id === e.tier)!.label;
   return <PreviewCard title={e.title} style={e.style} url={e.url} shot={e.shot} embed={e.embed} alt={`Vista previa de ${e.title}, referencia de estilo ${tier.toLowerCase()}`} tier={tier} price={e.price} />;
-}
-
-export function RealProjects() {
-  return (
-    <div className="work__realblock">
-      <h3 className="work__real t-label">Landings de Bellido Asesoramientos</h3>
-      <div className="style-grid style-grid--real">
-        {REAL_PROJECTS.map((r) => (
-          <PreviewCard key={r.id} title={r.title} style={r.style} url={r.url} shot={r.shot} embed={false} alt={r.alt} />
-        ))}
-      </div>
-    </div>
-  );
 }

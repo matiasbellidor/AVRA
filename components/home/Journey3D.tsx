@@ -220,17 +220,18 @@ export default function Journey3D({ beats, vision = false }: { beats: Beat[]; vi
           return { x: ((proj.x + 1) / 2) * W, y: ((1 - proj.y) / 2) * Hh, behind: proj.z > 1 };
         };
         const mono = getComputedStyle(document.documentElement).getPropertyValue("--font-plex-mono").trim() || "ui-monospace";
-        let cvShown = false;
         const drawVision = (p: number) => {
           if (!vision || !hud) return;
           const k = ss(0.6, 0.645, p) * (1 - ss(0.775, 0.82, p));
           hud.style.opacity = k.toFixed(3);
           hud.style.visibility = k > 0.01 ? "visible" : "hidden";
+          // The overlay canvas is only visible inside the Computer Vision beat (and cleared outside it), so a
+          // stale frame can never show over the street or the inside of the café.
+          cv.style.visibility = k > 0.001 ? "visible" : "hidden";
           if (k <= 0.001) {
-            if (cvShown) { ctx.clearRect(0, 0, cv.width, cv.height); cvShown = false; }
+            ctx.clearRect(0, 0, cv.width, cv.height);
             return;
           }
-          cvShown = true;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, W, Hh);
           ctx.lineWidth = 1.6;
@@ -335,7 +336,7 @@ export default function Journey3D({ beats, vision = false }: { beats: Beat[]; vi
         const setRunning = (on: boolean) => {
           if (on === running) return;
           running = on;
-          if (on) { last = performance.now(); raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
+          if (on) { last = performance.now(); raf = requestAnimationFrame(frame); } else { cancelAnimationFrame(raf); if (vision) drawVision(cur); }
         };
 
         resize();

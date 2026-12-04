@@ -1,21 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import WhatsAppLogo from "../WhatsAppLogo";
-import Croissant from "./Croissant";
-import Storefront from "./Storefront";
 
-// The growth story (2026-12-02, "BrandGrowthStory"): four acts told on one stage, an empty local, the
-// web plus a creator's Reel, the numbers that matter, a full local. On wide screens the four steps
-// are a list on the left (click one to jump) and the stage is on the right; on phones the stage is
-// followed by one card with a segmented bar and Anterior / Siguiente.
-// Motion: the acts change by themselves, once through, while the section is on screen and nobody is
-// pointing at it. The timer is the CSS fill of the current step (its `animationend` moves to the next
-// act), so pausing on hover is just `animation-play-state` and the bar never disagrees with the
-// clock. Any click or tap on a control turns the auto-advance off for good; reaching the last act
-// stops it too (no loop). Reduced motion: no auto-advance and no motion, each act shows its finished
-// state. The stage is decorative (aria-hidden): the four steps carry the whole story as text.
-// Every figure on the stage is an example, and the stage says so.
+// The growth story (2026-12-03 v2): four steps on a vertical rail that fills as the page scrolls, and a
+// sticky product panel that changes with the active step (before, intervention, traction, full
+// capacity). The active step is the last one whose top has passed the middle of the screen; the rail's
+// fill is `scaleY(--p)` and the panel crossfades by opacity and a small translate, so the whole thing
+// runs on the compositor and costs no re-render per frame (state only changes when the step does).
+// Below 1024 px there is no sticky panel: each step carries its own panel under the text. Reduced
+// motion: no transitions, the states still follow the scroll. The panel is decorative (aria-hidden);
+// the steps carry the whole story as text. Its figures are sample figures to show the process.
 const NB = String.fromCharCode(160);
 const ACTS = [
   {
@@ -25,8 +19,8 @@ const ACTS = [
   },
   {
     k: "Entra AVRA",
-    title: "Lanzamos tu web a medida y activamos creadores reales.",
-    body: "Un influencer muestra la experiencia de tu marca en Reels y lleva tráfico directo a tu nueva landing.",
+    title: "Lanzamos tu web a medida y estructuramos tu adquisición.",
+    body: "Estructuramos tu web, tu oferta y tu adquisición con métricas claras, para que cada visita tenga un camino hasta la consulta.",
   },
   {
     k: "Crecimiento real",
@@ -39,201 +33,193 @@ const ACTS = [
     body: "Sabés exactamente qué campaña o creador trajo a cada cliente.",
   },
 ];
-const LAST = ACTS.length - 1;
 
-const Heart = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="M12 21s-7.5-4.6-9.6-9.1C.8 8.4 2.7 5 6 5c2.2 0 3.5 1.3 4.5 2.7h3C14.5 6.3 15.8 5 18 5c3.3 0 5.2 3.4 3.6 6.9C19.5 16.4 12 21 12 21z" fill="currentColor" />
+const Check = () => (
+  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+    <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
-function Stage({ act }: { act: number }) {
+function Bar({ label, value, tone = "good" }: { label: string; value: number; tone?: "good" | "warn" | "info" }) {
   return (
-    <div className="sg" data-act={act + 1} aria-hidden="true">
-      <i className="sg-light" />
-      <span className="sg-tag t-data">
-        <i />
-        Ilustración · cifras de ejemplo
-      </span>
+    <div className="st-meter">
+      <p>
+        <span>{label}</span>
+        <b className="t-data">{value}%</b>
+      </p>
+      <i style={{ "--v": value / 100 } as React.CSSProperties} data-tone={tone} />
+    </div>
+  );
+}
 
-      <p className="sg-badge sg-badge--bad">Sin web propia · 2 consultas/sem · Local al{NB}20{NB}%</p>
-      <p className="sg-badge sg-badge--good">Agenda y local completo · ROI medible</p>
-
-      <div className="sg-shop">
-        <Storefront />
-      </div>
-
-      {/* act 2: a creator's Reel that turns into the café's own landing */}
-      <div className="sg-phone">
-        <div className="sg-phone__screen">
-          <div className="sg-reel">
-            <svg className="sg-creator" viewBox="0 0 100 160" focusable="false">
-              <circle cx="50" cy="62" r="15" />
-              <path d="M18 160c0-30 13-50 32-50s32 20 32 50z" />
-            </svg>
-            <p className="sg-reel__who">@creador</p>
-            <p className="sg-reel__cap">Un café que vale la visita</p>
-            <span className="sg-sticker">Reservar lugar</span>
-            <p className="sg-cmt sg-cmt--a">¡Quiero ir!</p>
-            <p className="sg-cmt sg-cmt--b">¿Hasta qué hora abren?</p>
-            {[0, 1, 2].map((h) => (
-              <i key={h} className="sg-heart" style={{ "--h": h } as React.CSSProperties}>
-                <Heart />
-              </i>
-            ))}
-          </div>
-          <div className="sg-landing">
-            <p className="sg-landing__brand">
-              <i /> Tu local
-            </p>
-            <span className="sg-landing__hero">
-              <Croissant />
-            </span>
-            <p className="sg-landing__title">Medialunas recién horneadas</p>
-            <p className="sg-landing__btn">
-              <WhatsAppLogo size={14} />
-              Reservar por WhatsApp
-            </p>
-          </div>
+function State({ n }: { n: 1 | 2 | 3 | 4 }) {
+  if (n === 1)
+    return (
+      <>
+        <p className="st-alert">
+          <i aria-hidden="true" />
+          Ocupación baja · local al{NB}20{NB}%
+        </p>
+        <div className="st-kpis">
+          <p>
+            <small>Consultas</small>
+            <b className="t-data">
+              2<em>/sem</em>
+            </b>
+          </p>
+          <p>
+            <small>Conversión</small>
+            <b className="t-data">1,1{NB}%</b>
+          </p>
+        </div>
+        <Bar label="Conversión de visitas" value={11} tone="warn" />
+        <ul className="st-feed st-feed--cold">
+          <li><b>Mensaje por Instagram</b><span>Sin responder hace 2 días</span></li>
+          <li><b>Llamada perdida</b><span>Martes 19:40</span></li>
+          <li><b>Consulta por mail</b><span>Sin seguimiento</span></li>
+        </ul>
+      </>
+    );
+  if (n === 2)
+    return (
+      <>
+        <p className="st-label t-data">Sistema de adquisición</p>
+        <ul className="st-deploy">
+          {[
+            ["Web activa", "Online"],
+            ["Oferta clara", "Publicada"],
+            ["Seguimiento", "Midiendo"],
+          ].map(([a, b]) => (
+            <li key={a}>
+              <span className="st-ok" aria-hidden="true"><Check /></span>
+              <b>{a}</b>
+              <span className="st-chip">{b}</span>
+            </li>
+          ))}
+        </ul>
+        <Bar label="Implementación" value={100} tone="good" />
+        <p className="st-foot t-data">Entrega en un máximo de 2{NB}semanas desde el kick-off</p>
+      </>
+    );
+  if (n === 3)
+    return (
+      <>
+        <p className="st-label t-data">Esta semana</p>
+        <ul className="st-feed st-feed--live">
+          <li><b>Reserva confirmada</b><span>WhatsApp · mesa para 4 · 21:00</span></li>
+          <li><b>Consulta nueva</b><span>Desde la landing · hace 4 min</span></li>
+          <li><b>Reserva confirmada</b><span>WhatsApp · sábado 13:30</span></li>
+        </ul>
+        <div className="st-kpis">
+          <p>
+            <small>Visitas web</small>
+            <b className="t-data st-up">+310{NB}%</b>
+          </p>
+          <p>
+            <small>Turnos cerrados</small>
+            <b className="t-data">
+              42<em>/sem</em>
+            </b>
+          </p>
+        </div>
+        <svg viewBox="0 0 240 70" className="st-chart" focusable="false" preserveAspectRatio="none">
+          <path className="st-area" d="M2 64C36 62 56 56 84 46S128 36 156 24 214 8 238 4V70H2z" />
+          <path className="st-line" d="M2 64C36 62 56 56 84 46S128 36 156 24 214 8 238 4" />
+        </svg>
+      </>
+    );
+  return (
+    <>
+      <div className="st-full">
+        <p className="st-big t-data">96{NB}%</p>
+        <div>
+          <p className="st-full__t">Agenda completa</p>
+          <p className="st-full__s">Retorno medible</p>
         </div>
       </div>
+      <p className="st-label t-data">De dónde vino cada cliente</p>
+      <Bar label="Reel de creador" value={38} tone="info" />
+      <Bar label="Búsqueda en Google" value={34} tone="good" />
+      <Bar label="Directo y recomendación" value={28} tone="good" />
+    </>
+  );
+}
 
-      {/* act 3: what comes in */}
-      <ul className="sg-notifs">
-        {[
-          ["+1 reserva confirmada", " por WhatsApp"],
-          ["Nuevo cliente", " desde Reel"],
-          ["Clic en", " “Cómo llegar”"],
-        ].map(([b, r], n) => (
-          <li key={b} style={{ "--n": n } as React.CSSProperties}>
-            <i />
-            <span>
-              <b>{b}</b>
-              {r}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <div className="sg-metrics">
-        <p className="sg-metrics__k t-data">Esta semana · ejemplo</p>
-        <p className="sg-metrics__row">
-          <span>
-            <b>+310{NB}%</b>
-            Visitas web
-          </span>
-          <span>
-            <b>42/sem</b>
-            Turnos cerrados
-          </span>
-        </p>
-        <svg viewBox="0 0 120 54" className="sg-metrics__chart" focusable="false">
-          <path className="sg-area" d="M2 48C20 46 30 43 44 36S70 27 84 17 108 6 118 3V54H2z" />
-          <path className="sg-curve" pathLength={1} d="M2 48C20 46 30 43 44 36S70 27 84 17 108 6 118 3" />
-        </svg>
-      </div>
+const TITLES = ["Panel · semana 1", "Panel · puesta en marcha", "Panel · semana 6", "Panel · semana 12"];
 
-      {/* act 4: the booking button sends people through the door */}
-      <div className="sg-walkers">
-        {[0, 1, 2, 3, 4].map((w) => (
-          <i key={w} className="sg-walker" style={{ "--w": w } as React.CSSProperties} />
-        ))}
-      </div>
+function Panel({ n, stacked = false, on = false }: { n: 1 | 2 | 3 | 4; stacked?: boolean; on?: boolean }) {
+  return (
+    <div className={`st-s ${stacked ? "st-s--stack" : ""}`} data-on={on ? "true" : "false"}>
+      <p className="st-bar t-data">
+        <span>{TITLES[n - 1]}</span>
+        <i data-s={n} aria-hidden="true" />
+      </p>
+      <State n={n} />
     </div>
   );
 }
 
 export default function StoryStage() {
   const [act, setAct] = useState(0);
-  const [auto, setAuto] = useState(true);
-  const [hover, setHover] = useState(false);
-  const [held, setHeld] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting && e.intersectionRatio > 0.35), { threshold: [0, 0.35, 0.6] });
-    io.observe(el);
-    return () => io.disconnect();
+    const ol = list.current;
+    if (!ol) return;
+    const items = [...ol.querySelectorAll<HTMLElement>(".st-step")];
+    let raf = 0;
+    let cur = 0;
+    const update = () => {
+      raf = 0;
+      const mid = window.innerHeight * 0.5;
+      const r = ol.getBoundingClientRect();
+      ol.style.setProperty("--p", Math.max(0, Math.min(1, (mid - r.top) / r.height)).toFixed(4));
+      let a = 0;
+      items.forEach((li, i) => {
+        if (li.getBoundingClientRect().top <= mid) a = i;
+      });
+      if (a !== cur) {
+        cur = a;
+        setAct(a);
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
-  const go = (i: number) => {
-    setAuto(false);
-    setAct(Math.max(0, Math.min(LAST, i)));
-  };
-  const onFillEnd = (e: React.AnimationEvent) => {
-    if (e.animationName === "sg-fill") setAct((a) => Math.min(LAST, a + 1));
-  };
-  const run = auto && visible && !hover && !held;
-
   return (
-    <div
-      ref={root}
-      className="sg-wrap"
-      data-run={run ? "true" : "false"}
-      data-auto={auto ? "true" : "false"}
-      onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
-      onPointerLeave={() => setHover(false)}
-      onFocus={(e) => e.target.matches(":focus-visible") && setHover(true)}
-      onBlur={() => setHover(false)}
-    >
-      <ol className="sg-steps">
+    <div className="st-wrap" data-act={act + 1}>
+      <ol ref={list} className="st-steps">
         {ACTS.map((a, i) => (
-          <li key={a.k}>
-            <button type="button" className="sg-step" aria-current={i === act ? "step" : undefined} onClick={() => go(i)} data-cta={`Historia: ${a.k}`} data-where="story">
-              <span className="sg-step__k t-data">{a.k}</span>
-              <span className="sg-step__t">{a.title}</span>
-              <span className="sg-step__b">
-                <span>{a.body}</span>
-              </span>
-              <span className="sg-step__bar" aria-hidden="true">
-                <i className="sg-fill" onAnimationEnd={onFillEnd} />
-              </span>
-            </button>
+          <li key={a.k} className="st-step" data-active={i === act ? "true" : "false"} aria-current={i === act ? "step" : undefined}>
+            <span className="st-step__n t-data">{String(i + 1).padStart(2, "0")}</span>
+            <h3 className="st-step__k t-data">{a.k}</h3>
+            <p className="st-step__t">{a.title}</p>
+            <p className="st-step__b">{a.body}</p>
+            <div className="st-inline st-panel" aria-hidden="true">
+              <Panel n={(i + 1) as 1 | 2 | 3 | 4} on />
+            </div>
           </li>
         ))}
+        <i className="st-rail" aria-hidden="true" />
       </ol>
 
-      <div className="sg-stage">
-        <Stage act={act} />
-        {/* the explicit pause (the story moves for more than 5 s on its own); it goes away once the
-            person takes over or the last act is reached */}
-        {auto && act < LAST && (
-          <button type="button" className="sg-pause" aria-pressed={held} onClick={() => setHeld((h) => !h)} data-cta="Pausar historia" data-where="story">
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-              {held ? <path d="M5 3.2v9.6L13 8z" fill="currentColor" /> : <path d="M4.5 3h2.4v10H4.5zM9.1 3h2.4v10H9.1z" fill="currentColor" />}
-            </svg>
-            <span className="sr-only-soft">Pausar la historia</span>
-          </button>
-        )}
-      </div>
-
-      <div className="sg-card">
-        <ol className="sg-segs">
-          {ACTS.map((a, i) => (
-            <li key={a.k}>
-              <button type="button" className="sg-seg" aria-label={`Ir al paso ${i + 1} de ${ACTS.length}: ${a.k}`} aria-current={i === act ? "step" : undefined} data-state={i < act ? "done" : i === act ? "now" : "next"} onClick={() => go(i)}>
-                <i className="sg-fill" onAnimationEnd={onFillEnd} />
-              </button>
-            </li>
-          ))}
-        </ol>
-        <p className="sg-card__k t-data">
-          {ACTS[act].k}
-          <span>
-            {act + 1}/{ACTS.length}
-          </span>
-        </p>
-        <p className="sg-card__t">{ACTS[act].title}</p>
-        <p className="sg-card__b">{ACTS[act].body}</p>
-        <div className="sg-card__nav">
-          <button type="button" className="btn btn-ghost sg-nav" onClick={() => go(act - 1)} disabled={act === 0}>
-            Anterior
-          </button>
-          <button type="button" className="btn btn-dark sg-nav" onClick={() => go(act + 1)} disabled={act === LAST}>
-            Siguiente
-          </button>
+      <div className="st-side" aria-hidden="true">
+        <div className="st-panel st-panel--sticky">
+          <div className="st-stack">
+            {([1, 2, 3, 4] as const).map((n) => (
+              <Panel key={n} n={n} stacked on={act + 1 === n} />
+            ))}
+          </div>
         </div>
       </div>
     </div>

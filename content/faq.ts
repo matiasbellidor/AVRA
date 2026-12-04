@@ -14,7 +14,7 @@ export const FAQ = [
   },
   {
     q: "¿Cuánto tarda la web?",
-    a: "Dos semanas desde el kick-off, siempre que nos pases los materiales y apruebes el diseño en 48 h.",
+    a: "Entrega en un máximo de 2 semanas desde el kick-off, siempre que nos pases los materiales y apruebes el diseño en 48 h.",
   },
   {
     q: "¿Por qué los precios son “desde”?",

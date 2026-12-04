@@ -28,7 +28,7 @@ const STEPS = [
   {
     n: 2 as const,
     tone: "ink",
-    when: "2 semanas desde el kick-off",
+    when: "Máximo 2 semanas desde el kick-off",
     title: "Implementación",
     text: "Diseñamos, desarrollamos y publicamos, con una aprobación tuya en el medio. Los plazos corren si llegan los materiales a tiempo.",
     phases: true,
@@ -51,7 +51,7 @@ export default function Steps() {
           Tres pasos, <span className="em">con fechas por escrito.</span>
         </Split>
         <p data-reveal style={{ "--d": "0.3s" } as React.CSSProperties} className="t-lead mt-6 max-w-[48ch] text-muted">
-          Arrancás con una charla de 15 minutos y en dos semanas tu web está andando.
+          Arrancás con una charla de 15 minutos y tu web se entrega en un máximo de 2 semanas desde el kick-off.
         </p>
       </div>
 

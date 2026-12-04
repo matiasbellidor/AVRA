@@ -8,7 +8,7 @@ const fs = require("fs");
 const req = (m) => require(process.env.PLAYWRIGHT_DIR ? path.join(process.env.PLAYWRIGHT_DIR, m) : m);
 const { chromium } = req("playwright");
 const BASE = process.env.BASE_URL || "http://localhost:3100";
-const PAGES = ["/", "/planes", "/contacto", "/privacidad", "/servicios/digital-experience", "/servicios/growth-marketing", "/servicios/vision-intelligence"];
+const PAGES = ["/", "/planes", "/contacto", "/servicios-personales", "/privacidad", "/servicios/digital-experience", "/servicios/growth-marketing", "/servicios/vision-intelligence"];
 const WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440];
 const DELIVERY = [[1440, 900], [1024, 768], [390, 844], [360, 800]];
 const OUT = path.join(__dirname, "../../docs/screenshots");
@@ -76,7 +76,7 @@ fs.mkdirSync(OUT, { recursive: true });
       if (p === "/") {
         // The growth story (stage and card), the pillars one row at a time (on touch screens each
         // image plays once in view) and the price cards.
-        for (const sel of ["#historia .sg-wrap", "#servicio-webs", "#servicio-redes", "#servicio-tablero", "#servicio-vision", "#inversion .pc-wrap"]) {
+        for (const sel of ["#historia .st-wrap", "#servicio-webs", "#servicio-redes", "#servicio-tablero", "#servicio-vision", "#inversion .pc-wrap"]) {
           await page.evaluate((s) => {
             const el = document.querySelector(s);
             const r = el.getBoundingClientRect();

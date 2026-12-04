@@ -6,7 +6,7 @@ import { SITE } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Contacto",
-  description: "Contanos qué necesita tu negocio. Respondemos por WhatsApp o email.",
+  description: "¿Tu rubro no está entre los ejemplos? Consultanos por otros rubros: contanos qué vendés y respondemos por WhatsApp o email.",
   alternates: { canonical: "/contacto" },
 };
 
@@ -22,9 +22,9 @@ export default function ContactoPage() {
       <PageHero
         crumbs={[{ label: "Contacto" }]}
         eyebrow="Contacto"
-        title="Contanos qué"
-        em="necesitás."
-        lead={<p>Dos pasos, menos de un minuto. Si preferís, escribinos directo por WhatsApp.</p>}
+        title="Consultanos por"
+        em="otros rubros."
+        lead={<p>¿Tu negocio no está entre los ejemplos? Hacemos landings para cualquier rubro. Contanos qué vendés y te respondemos por WhatsApp o mail. Si preferís, escribinos directo.</p>}
       />
       <section className="on-light section-pad" aria-label="Formulario de contacto">
         <div className="wrap grid gap-14 lg:grid-cols-12">

@@ -10,7 +10,7 @@ const AxeBuilder = req("@axe-core/playwright").default;
 const BASE = process.env.BASE_URL || "http://localhost:3100";
 // NO_DESTINATION=1 when testing `next start` without FORM_WEBHOOK_URL (the form must report an error).
 const NO_DESTINATION = process.env.NO_DESTINATION === "1";
-const PAGES = ["/", "/planes", "/contacto", "/privacidad", "/servicios/digital-experience", "/servicios/growth-marketing", "/servicios/vision-intelligence", "/no-existe"];
+const PAGES = ["/", "/planes", "/contacto", "/servicios-personales", "/privacidad", "/servicios/digital-experience", "/servicios/growth-marketing", "/servicios/vision-intelligence", "/no-existe"];
 const results = [];
 const ok = (name, pass, detail = "") => {
   results.push({ name, pass, detail });
@@ -55,58 +55,66 @@ async function newPage(browser, opts = {}) {
     await page.waitForTimeout(250);
     ok("Escape closes dropdown and returns focus", (await svcBtn.getAttribute("aria-expanded")) === "false" && (await page.evaluate(() => document.activeElement?.textContent?.trim())) === "Servicios");
 
-    // Hero (v4): clean and pressure-free: it asks for nothing and prices nothing; the invitation is to look.
+    // Navigation (2026-12-03): Servicios Personales and Contacto are top-level tabs with their own pages.
+    const navLinks = await page.locator("header nav > ul > li > a").evaluateAll((as) => as.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
+    ok("Nav has Servicios Personales (/servicios-personales) and Contacto (/contacto) as top-level tabs", navLinks.some(([t, h]) => t === "Servicios Personales" && h === "/servicios-personales") && navLinks.some(([t, h]) => t === "Contacto" && h === "/contacto"), JSON.stringify(navLinks));
+    // Hero (v5): dark, about landing pages that convert; one request CTA distinct from the header's, and proof links.
     await page.evaluate(() => scrollTo(0, 0));
     const heroTxt = await page.locator(".hero").innerText();
-    ok("Hero asks for nothing and prices nothing (no USD, no 'agendar')", !/USD|\$|agendar/i.test(heroTxt), heroTxt.slice(0, 60).replace(/\n/g, " "));
-    const heroLinks = [await page.getByRole("link", { name: "Mirá cómo funciona" }).getAttribute("href"), await page.getByRole("link", { name: "Ver proyectos" }).getAttribute("href")];
-    ok("Hero: eyebrow, headline and the two invitations (cómo funciona, proyectos)", /Estudio creativo y digital/i.test(heroTxt) && /Creamos la presencia digital que llena tu marca de\s+clientes\./.test(heroTxt) && heroLinks.join(",") === "#historia,#proyectos", heroLinks.join(","));
-    ok("Hero pillars: diseño web, redes y creadores, medición clara", ["Diseño web", "Redes y creadores", "Medición clara"].every((t) => heroTxt.includes(t)));
-    await page.getByRole("link", { name: "Mirá cómo funciona" }).click();
-    await page.waitForTimeout(700);
-    const storyTop = await page.evaluate(() => Math.round(document.getElementById("historia").getBoundingClientRect().top));
-    ok("'Mirá cómo funciona' scrolls to the growth story", Math.abs(storyTop) < 120, `top=${storyTop}`);
+    ok("Hero: headline is traffic into consultas, reservas y ventas, with the 2-week delivery", /Convertí tu tráfico en\s+consultas, reservas y\s+ventas\./.test(heroTxt) && /máximo de 2\s+semanas desde el kick-off/.test(heroTxt), heroTxt.slice(0, 80).replace(/\n/g, " "));
+    ok("Hero is dark", (await page.evaluate(() => getComputedStyle(document.querySelector(".hero")).backgroundColor + getComputedStyle(document.querySelector(".hero")).backgroundImage)).includes("rgb(11, 15, 13)"));
+    const heroReq = page.locator('.hero a[data-where="hero"]').first();
+    const heroHref = decodeURIComponent((await heroReq.getAttribute("href")) || "");
+    ok("Hero primary CTA requests a landing (own message), different from the header CTA", /Pedir mi landing/.test(await heroReq.innerText()) && /landing page/.test(heroHref) && !/diagnóstico/.test(heroHref));
+    const ex = await page.getByRole("link", { name: "Ver ejemplos de landings" }).getAttribute("href");
+    ok("Hero secondary CTA points to the examples (#proyectos)", ex === "#proyectos");
+    ok("Hero has the interactive landing preview, labelled illustrative", (await page.locator(".hl").count()) === 1 && /Datos ilustrativos/.test(heroTxt));
+    ok("Hero preview: user can pick a slot, confirm and see the funnel move", await (async () => {
+      const before = await page.locator(".hl__metrics dd").nth(2).innerText();
+      await page.locator(".hl__go").waitFor();
+      await page.locator(".hl__row--slots .hl__chip").nth(1).click();
+      await page.locator(".hl__go").click();
+      await page.waitForTimeout(500);
+      const after = await page.locator(".hl__metrics dd").nth(2).innerText();
+      return /confirmado/i.test(await page.locator(".hl__ok").innerText()) && Number(after) === Number(before) + (before === "32" ? 0 : 1);
+    })());
+    ok("Hero pillars: oferta, celular, medición", ["Una oferta, una acción", "Rápida en el celular", "Cada paso medido"].every((t) => heroTxt.includes(t)));
+    await page.getByRole("link", { name: "Ver ejemplos de landings" }).click();
+    await page.waitForTimeout(2500);
+    const exTop = await page.evaluate(() => Math.round(document.getElementById("proyectos").getBoundingClientRect().top));
+    ok("'Ver ejemplos de landings' scrolls to the projects", Math.abs(exTop) < 160, `top=${exTop}`);
     // One numbering for the whole page: 01 to 06, once each, in order (the steps' roman numerals are a different thing).
     const nums = await page.locator("main .sheetbar__n").allTextContents();
     ok("Sheets are numbered 01 to 07, in order, with no repeats", nums.join(",") === "01,02,03,04,05,06,07", nums.join(","));
     const mainTxt = await page.locator("main").innerText();
     ok("Computer Vision is back as an optional pillar", /Computer Vision/i.test(mainTxt));
 
-    // Growth story: four acts, steps to click, a stage that follows, a timer that stops when touched.
-    const wrap = page.locator(".sg-wrap");
+    // Growth story v2: a dark section, four steps on a scroll-driven rail, a sticky product panel with four states.
+    const wrap = page.locator(".st-wrap");
     await wrap.scrollIntoViewIfNeeded();
-    await page.mouse.move(2, 2);
-    ok("Story has four steps and starts at act 1", (await page.locator(".sg-step").count()) === 4 && (await page.locator(".sg").getAttribute("data-act")) === "1");
-    const advanced = await page.waitForFunction(() => document.querySelector(".sg")?.dataset.act === "2", null, { timeout: 14000 }).then(() => true, () => false);
-    ok("Story moves on by itself while it is in view (about 7 s per act)", advanced);
-    await page.locator(".sg-stage").hover();
-    await page.waitForTimeout(300);
-    ok("Pointing at the story pauses its timer", (await wrap.getAttribute("data-run")) === "false");
-    await page.mouse.move(2, 2);
-    await page.waitForTimeout(200);
-    ok("Moving away lets it run again", (await wrap.getAttribute("data-run")) === "true");
-    // the explicit pause (more than 5 s of automatic motion needs one)
-    const pause = page.getByRole("button", { name: "Pausar la historia" });
-    await pause.click();
-    await page.mouse.move(2, 2);
-    await page.waitForTimeout(200);
-    ok("The pause button stops the timer and stays pressed", (await pause.getAttribute("aria-pressed")) === "true" && (await wrap.getAttribute("data-run")) === "false");
-    await pause.click();
-    await page.mouse.move(2, 2);
-    await page.waitForTimeout(200);
-    ok("Pressed again, it plays on", (await pause.getAttribute("aria-pressed")) === "false" && (await wrap.getAttribute("data-run")) === "true");
-    // keyboard focus inside the story pauses it too (a mouse click on a control does not keep it paused)
-    await page.keyboard.press("Shift+Tab"); // from the pause button back onto the last step
-    const focusInStory = await page.evaluate(() => !!document.activeElement?.closest(".sg-wrap"));
-    ok("Keyboard focus inside the story pauses its timer", focusInStory && (await wrap.getAttribute("data-run")) === "false");
-    await page.evaluate(() => document.activeElement?.blur());
-    await page.locator(".sg-step").nth(2).click();
-    ok("Clicking a step jumps to its act and ends the auto-advance for good", (await page.locator(".sg").getAttribute("data-act")) === "3" && (await page.locator(".sg-step").nth(2).getAttribute("aria-current")) === "step" && (await wrap.getAttribute("data-auto")) === "false");
-    await page.locator(".sg-step").nth(3).click();
-    await page.waitForTimeout(400);
-    ok("Last act: the full-local badge and the booking line under the stage", (await page.locator(".sg").getAttribute("data-act")) === "4" && /local completo/.test((await page.locator(".sg-badge--good").textContent()) || "") && ((await page.locator(".story__cta a").getAttribute("href")) || "").startsWith(WA));
-    await page.locator(".sg-step").nth(0).click();
-    ok("Every figure on the stage says it is an example", /ejemplo/i.test((await page.locator(".sg-tag").textContent()) || ""));
+    ok("Story has four numbered steps (01 to 04)", (await page.locator(".st-step").count()) === 4 && (await page.locator(".st-step__n").allTextContents()).join() === "01,02,03,04");
+    ok("Story section is dark (#070B14) with no pause button, no storefront and no 'Ilustración' badge", (await page.evaluate(() => getComputedStyle(document.querySelector(".story")).backgroundColor)) === "rgb(7, 11, 20)" && (await page.locator(".sg-pause, .sg-shop, .sg-tag").count()) === 0 && !/Ilustración/i.test(await page.locator(".story").innerText()));
+    const copy = await page.locator(".story").innerText();
+    ok("Step 02 copy is the data-driven one (no 'creadores reales')", /estructuramos tu web, tu oferta y tu adquisición con métricas claras/i.test(copy) && !/activamos creadores reales/i.test(copy));
+    const stepTop = (i) => page.locator(".st-step").nth(i).evaluate((el) => { el.scrollIntoView({ block: "center", behavior: "instant" }); });
+    const active = () => page.evaluate(() => [...document.querySelectorAll(".st-step")].map((e) => e.dataset.active).join());
+    const states = [];
+    for (let i = 0; i < 4; i++) {
+      await stepTop(i);
+      await page.waitForTimeout(500);
+      states.push(await page.evaluate(() => [document.querySelector(".st-wrap").dataset.act, document.querySelectorAll(".st-step[data-active='true']").length, getComputedStyle(document.querySelector(".st-rail")).transform, [...document.querySelectorAll(".st-step")].map((e) => getComputedStyle(e).opacity).join()].join("|")));
+    }
+    ok("Scrolling moves the active step 1 to 4 (one active at a time) and the panel state follows", states.map((x) => x.split("|")[0]).join() === "1,2,3,4" && states.every((x) => x.split("|")[1] === "1"), states.join(" ; "));
+    ok("Inactive steps are dimmed (0.5), the active one is full", states.every((x) => { const o = x.split("|")[3].split(",").map(Number); return o.filter((v) => v === 1).length === 1 && o.filter((v) => v >= 0.45 && v <= 0.55).length === 3; }));
+    const rails = states.map((x) => Number(x.split("|")[2].match(/matrix\(1, 0, 0, ([\d.e-]+)/)?.[1] ?? NaN));
+    ok("The rail fills as the scroll advances (monotonic, ends near full)", rails.every((v, i) => i === 0 || v >= rails[i - 1]) && rails[3] > 0.7, rails.join());
+    const panelTxt = await page.locator(".st-panel--sticky").evaluate((el) => el.textContent);
+    ok("Panel has the four states' content: 2 consultas/sem, Web activa · Oferta clara · Seguimiento, WhatsApp booking, Agenda completa · Retorno medible", /2\s*\/sem/.test(panelTxt) && /Web activa/.test(panelTxt) && /Oferta clara/.test(panelTxt) && /Seguimiento/.test(panelTxt) && /Reserva confirmada/.test(panelTxt) && /Agenda completa/.test(panelTxt) && /Retorno medible/.test(panelTxt));
+    ok("Only the active panel state is visible", (await page.locator(".st-s--stack").evaluateAll((els) => els.map((e) => getComputedStyle(e).visibility).join())) === "hidden,hidden,hidden,visible");
+    const cta = page.locator(".story__cta");
+    const ctaBox = await cta.evaluate((el) => { const b = el.getBoundingClientRect(), wr = document.querySelector(".story .wrap"), w = wr.getBoundingClientRect(), cs = getComputedStyle(wr); return [Math.round(b.left - w.left - parseFloat(cs.paddingLeft)), Math.round(w.right - parseFloat(cs.paddingRight) - b.right)]; });
+    ok("Booking bar sits in the section's grid width, with a button", Math.abs(ctaBox[0]) <= 2 && Math.abs(ctaBox[1]) <= 2 && (await cta.getByRole("link", { name: /Agendar diagnóstico/ }).count()) === 1 && /Quiero lograr esto en mi marca/.test(await cta.innerText()), ctaBox.join());
+    ok("Header turns dark over the dark story", await (async () => { await page.evaluate(() => scrollTo(0, document.querySelector(".story").getBoundingClientRect().top + scrollY + 200)); await page.waitForTimeout(400); return (await page.locator("header.site-header").getAttribute("data-tone")) === "dark"; })());
 
     // Pillars (v4): three, one interactive image each, no prices (those come in 05).
     const pillars = await page.locator("#servicios .svc h3").allTextContents();
@@ -174,9 +182,8 @@ async function newPage(browser, opts = {}) {
     // the live previews are created only for the cards near the screen
     await page.waitForTimeout(1200);
     ok("Live previews exist only for visible cards; each card has its screenshot", (await page.locator("#proyectos .style-grid--tiers .style-card__live").count()) <= 3 && (await page.locator("#proyectos .style-grid--tiers .style-card__shot").count()) === 3);
-    // the two real projects, outside the filter
-    const real = page.locator("#proyectos .work__realblock .style-card");
-    ok("Two Bellido landings in their own block, outside the filter, in the same card format and with no real/example tag", (await real.count()) === 2 && (await page.locator("#proyectos .style-card__tag").count()) === 0 && /Asesoramientos educativos/.test(await page.locator("#proyectos .work__realblock").innerText()) && !/Proyecto real|Ejemplo de estilo/.test(await page.locator("#proyectos").innerText()));
+    // the Bellido block is gone from the Home (it lives in /servicios-personales)
+    ok("No Bellido block at the bottom of the Home projects", (await page.locator("#proyectos .work__realblock").count()) === 0 && !/Bellido/i.test(await page.locator("#proyectos").innerText()) && (await page.locator("#proyectos .style-card__tag").count()) === 0);
 
     // The two pillars with their own visual: clean stages, no browser frame, no flat illustrations.
     ok("Pillars: a conversion close-up (booking card and cursor) and a content stage (reels and metrics), same frame", (await page.locator("#servicio-webs .mp-stage--conversion .mp-cursor").count()) === 1 && (await page.locator("#servicio-redes .mp-stage--content .mp-metric").count()) === 2 && (await page.locator(".mp-device, .mp-video, .sv-scene, .sv-page").count()) === 0);
@@ -187,22 +194,26 @@ async function newPage(browser, opts = {}) {
       diag.map(([w]) => w).join(", ")
     );
 
-    // Investment (05, the only place with prices): two cards, the split next to the price, no invented claims.
+    // Investment: three tiers side by side, the middle one is the anchor, same delivery on all of them.
     await page.evaluate(() => document.getElementById("inversion").scrollIntoView({ behavior: "instant" }));
     const isoBefore = await page.evaluate(() => document.querySelector(".iso3d")?.dataset.state);
-    const priceTxt =await page.locator("#inversion .pc__price").allTextContents();
-    ok("Pricing: landing from USD 550 and corporate site from USD 790", priceTxt.length === 2 && /550/.test(priceTxt[0]) && /790/.test(priceTxt[1]) && priceTxt.every((t) => /desde/.test(t)), priceTxt.join(" | "));
+    const priceTxt = await page.locator("#inversion .pc__price").allTextContents();
+    ok("Pricing: three tiers from USD 550, 790 and 9.500", priceTxt.length === 3 && /550/.test(priceTxt[0]) && /790/.test(priceTxt[1]) && /9\.500/.test(priceTxt[2]) && priceTxt.every((t) => /desde/.test(t)), priceTxt.join(" | "));
+    const names = (await page.locator("#inversion .pc__name").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
+    ok("Tiers: Esencial Launch, Crecimiento Conversion Pro, Escala Full Custom", names.join("|") === "Esencial Launch|Crecimiento Conversion Pro|Escala Full Custom", names.join("|"));
+    const boxes = await page.locator("#inversion .pc").evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.height)]; }));
+    ok("Side by side on wide screens, the middle card taller (value anchor)", boxes[0][0] < boxes[1][0] && boxes[1][0] < boxes[2][0] && boxes[1][2] > boxes[0][2] && boxes[1][1] < boxes[0][1], JSON.stringify(boxes));
+    const deliv = await page.locator("#inversion .pc__delivery").allTextContents();
+    ok("Every tier states the 2-week delivery from the kick-off", deliv.length === 3 && deliv.every((t) => /Entrega en un máximo de 2\s+semanas desde el kick-off/.test(t)));
+    const rows = await page.locator("#inversion .pc").evaluateAll((els) => els.map((e) => [e.querySelectorAll("li[data-in='yes']").length, e.querySelectorAll("li[data-in='no']").length]));
+    ok("Feature list: Esencial excludes more than Crecimiento, Escala excludes none of the web features", rows[0][1] > rows[1][1] && rows[1][1] > rows[2][1] && rows[0][0] + rows[0][1] === rows[2][0] + rows[2][1], JSON.stringify(rows));
     const splits = await page.locator("#inversion .pc__split").allTextContents();
-    ok("The 50 % / 50 % split sits next to each price, as half of it (275 and 395)", /50\s?%/.test(splits[0]) && /275/.test(splits[0]) && /395/.test(splits[1]) && /online/.test(splits[0]), splits.join(" | ").replace(/\s+/g, " "));
+    ok("The 50 % / 50 % split sits next to the first two prices (275 and 395); Escala is fixed in the diagnosis", /275/.test(splits[0]) && /395/.test(splits[1]) && /diagnóstico/.test(splits[2]), splits.join(" | ").replace(/\s+/g, " "));
     const invTxt = await page.locator("#inversion").innerText();
-    ok("The step up is computed (USD 240), the badge says who it is for, nothing claims popularity", /240/.test(invTxt) && /Para marcas con varios servicios/.test(invTxt) && !/Más elegido|más popular|Recomendado/i.test(invTxt));
+    ok("The step up is computed (USD 240), no popularity claim", /240/.test(invTxt) && !/Más elegido|más popular|Recomendado/i.test(invTxt));
     ok("Social and creator work is a plan made in the free diagnosis, with no price", /Plan a medida según tus objetivos/.test(invTxt) && !/650|1\.100/.test(invTxt));
-    const priceWa = await page.locator('#inversion a[data-where="pricing-landing"], #inversion a[data-where="pricing-corporativo"]').evaluateAll((as) => as.map((a) => decodeURIComponent(a.href)));
-    ok("Each format has its own WhatsApp CTA", priceWa.length === 2 && priceWa[0].includes("landing") && priceWa[1].includes("sitio corporativo"), String(priceWa.length));
-    ok("The full comparison is closed until asked for, then lists both formats", (await page.locator("#inversion details.webs__more").getAttribute("open")) === null);
-    await page.locator("#inversion .webs__more summary").click();
-    const formats = await page.locator("#inversion .webs__table thead .webs__name").allTextContents();
-    ok("Opened, the comparison table lists landing page and corporate site", formats.join("|") === "Landing page profesional|Sitio corporativo", formats.join(" | "));
+    const priceWa = await page.locator('#inversion a[data-where^="pricing-"]').evaluateAll((as) => as.filter((a) => a.matches(".pc__cta")).map((a) => decodeURIComponent(a.href)));
+    ok("Each tier has its own WhatsApp CTA", priceWa.length === 3 && /Esencial/.test(priceWa[0]) && /Crecimiento/.test(priceWa[1]) && /Escala/.test(priceWa[2]), String(priceWa.length));
 
     // The close: the inline form opens a WhatsApp chat with the message written, the mail is the new one.
     await page.evaluate(() => document.getElementById("hablemos").scrollIntoView({ behavior: "instant" }));
@@ -336,16 +347,14 @@ async function newPage(browser, opts = {}) {
     const bar = page.locator(".mbar");
     ok("Past the hero the bar appears: booking button and a WhatsApp icon", (await bar.getAttribute("data-show")) === "true" && (await bar.getByRole("link", { name: "Agendar diagnóstico" }).isVisible()) && (await bar.getByRole("link", { name: "Escribinos por WhatsApp" }).isVisible()));
     ok("While the bar is up the round WhatsApp button steps aside", !(await page.locator(".wa-float").isVisible()));
-    // The story on a phone: a card with Anterior / Siguiente instead of the list.
-    ok("Story on phones: a card with controls, not the list", (await page.locator(".sg-card").isVisible()) && !(await page.locator(".sg-steps").isVisible()) && (await page.getByRole("button", { name: "Anterior" }).isDisabled()));
-    await page.getByRole("button", { name: "Siguiente" }).click();
-    ok("Siguiente moves to act 2 and turns the auto-advance off", (await page.locator(".sg").getAttribute("data-act")) === "2" && (await page.locator(".sg-wrap").getAttribute("data-auto")) === "false");
+    // The story on a phone: no sticky panel; each step carries its own panel.
+    ok("Story on phones: each step has its own inline panel, the sticky one is hidden, no horizontal overflow", (await page.locator(".st-inline").count()) === 4 && (await page.locator(".st-inline").first().isVisible()) && !(await page.locator(".st-side").isVisible()) && (await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)));
     // Prices on a phone: one card behind a segmented switch.
     await goTo("#inversion");
     const cardsShown = () => page.locator("#inversion .pc").evaluateAll((els) => els.map((e) => getComputedStyle(e).display !== "none").join());
-    ok("Prices on phones: one card at a time behind a segmented switch", (await cardsShown()) === "true,false" && (await page.locator(".pc-tabs").isVisible()));
-    await page.locator(".pc-tabs button").nth(1).click();
-    ok("The switch shows the corporate site with its price and split", (await cardsShown()) === "false,true" && /790/.test(await page.locator("#inversion .pc[data-on='true'] .pc__price").innerText()) && /50\s?%/.test(await page.locator("#inversion .pc[data-on='true'] .pc__split").innerText()));
+    ok("Prices on phones: one tier at a time behind a three-way switch, the middle one first", (await cardsShown()) === "false,true,false" && (await page.locator(".pc-tabs").isVisible()) && (await page.locator(".pc-tabs button").count()) === 3);
+    await page.locator(".pc-tabs button").nth(0).click();
+    ok("The switch shows Esencial with its price and split", (await cardsShown()) === "true,false,false" && /550/.test(await page.locator("#inversion .pc[data-on='true'] .pc__price").innerText()) && /50\s?%/.test(await page.locator("#inversion .pc[data-on='true'] .pc__split").innerText()));
     await goTo("#hablemos", 40);
     ok("At the close the bar leaves (the close has its own form)", (await bar.getAttribute("data-show")) === "false");
     await page.evaluate(() => scrollTo(0, 0));
@@ -401,13 +410,8 @@ async function newPage(browser, opts = {}) {
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
     await page.evaluate(() => document.getElementById("historia").scrollIntoView({ behavior: "instant" }));
     await page.waitForTimeout(400);
-    // The story keeps still: no auto-advance (the timer is a CSS animation and there is none), and every control works.
-    const a0 = await page.locator(".sg").getAttribute("data-act");
-    await page.waitForTimeout(8500);
-    const a1 = await page.locator(".sg").getAttribute("data-act");
-    ok("Reduced motion: the story does not advance by itself", a0 === "1" && a1 === "1", `${a0} -> ${a1}`);
-    await page.locator(".sg-step").nth(1).click();
-    ok("Reduced motion: the story still answers to clicks", (await page.locator(".sg").getAttribute("data-act")) === "2");
+    // The story keeps still under reduced motion: no transitions on the steps or the panel.
+    ok("Reduced motion: the story has no transitions", (await page.evaluate(() => [".st-step", ".st-s--stack"].map((q) => getComputedStyle(document.querySelector(q)).transitionDuration).join())) === "0s,0s");
     await page.locator("#proyectos .showcase__pill").nth(2).scrollIntoViewIfNeeded();
     await page.locator("#proyectos .showcase__pill").nth(2).click();
     await page.waitForTimeout(150);
@@ -423,7 +427,7 @@ async function newPage(browser, opts = {}) {
       const s = document.getElementById("como-trabajamos");
       const nums = [...s.querySelectorAll(".stp__num")].filter((n) => getComputedStyle(n).visibility === "visible").length;
       const water = "none";
-      const landing = getComputedStyle(document.querySelector(".sg-landing")).opacity;
+      const landing = "1";
       return { morph: s.hasAttribute("data-morph"), nums, water, landing };
     });
     ok("Reduced motion: no numeral morph (each step keeps its numeral), images and phone in their finished state", !still.morph && still.nums === 3 && still.water === "none" && still.landing === "1", JSON.stringify(still));

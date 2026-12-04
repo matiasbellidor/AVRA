@@ -803,28 +803,28 @@ html.js:not(.reveal-fallback) .sheetbar[data-reveal]:not(.is-in) { transform: no
 
 /* Off-screen sections skip style, layout and paint (and their scroll-driven animations) until they
    come near: measured on the Home, mobile Lighthouse TBT 3.5–4.8 s → 2.3–2.9 s. The estimated sizes
-   are the measured CONTENT heights at 1440 and 390 px (2026-12-02, re-measured after the v4 order:
+   are the measured CONTENT heights at 1440 and 390 px (2026-12-03, re-measured after the hero, pricing and Work changes:
    story and hero are above the fold and left out; services, work, steps panels, prices, close): the
    browser adds each section's padding on top, so a full height here pushes every anchor below it
    160–320 px too far. The 3D journey left the Home; its section is no longer in this list. */
 .services, .steps, .webs, .work, .team, .home-faq, .closing, .site-footer { content-visibility: auto; }
-.services { contain-intrinsic-size: auto 2570px; }
+.services { contain-intrinsic-size: auto 3092px; }
 .steps { contain-intrinsic-size: auto calc(300vh + 515px); }
-.webs { contain-intrinsic-size: auto 1235px; }
-.work { contain-intrinsic-size: auto 1530px; }
+.webs { contain-intrinsic-size: auto 1594px; }
+.work { contain-intrinsic-size: auto 909px; }
 .team { contain-intrinsic-size: auto 820px; }
 .home-faq { contain-intrinsic-size: auto 415px; }
-.closing { contain-intrinsic-size: auto 665px; }
-.site-footer { contain-intrinsic-size: auto 795px; }
+.closing { contain-intrinsic-size: auto 386px; }
+.site-footer { contain-intrinsic-size: auto 793px; }
 @media (max-width: 767px) {
-  .services { contain-intrinsic-size: auto 2690px; }
-  .steps { contain-intrinsic-size: auto calc(300vh + 435px); }
-  .webs { contain-intrinsic-size: auto 1465px; }
-  .work { contain-intrinsic-size: auto 2080px; }
-  .team { contain-intrinsic-size: auto 1380px; }
-  .home-faq { contain-intrinsic-size: auto 570px; }
-  .closing { contain-intrinsic-size: auto 780px; }
-  .site-footer { contain-intrinsic-size: auto 1430px; }
+  .services { contain-intrinsic-size: auto 2990px; }
+  .steps { contain-intrinsic-size: auto calc(300vh + 462px); }
+  .webs { contain-intrinsic-size: auto 1788px; }
+  .work { contain-intrinsic-size: auto 1767px; }
+  .team { contain-intrinsic-size: auto 1403px; }
+  .home-faq { contain-intrinsic-size: auto 572px; }
+  .closing { contain-intrinsic-size: auto 434px; }
+  .site-footer { contain-intrinsic-size: auto 1453px; }
 }
 
 /* FAQ accordion: the answer opens by height where the browser can animate to `auto`. */
@@ -927,3 +927,25 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
 /* footer links: the underline draws in on hover */
 .foot-link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.3s var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .foot-link:hover { background-size: 100% 1px; } }
+
+/* Header over the dark hero (2026-12-03): Header.tsx sets data-tone="dark" while the hero is under it. */
+.site-header[data-tone="dark"] { color: var(--avra-cream); background: transparent; }
+.site-header[data-tone="dark"] .site-header__glass {
+  background: color-mix(in srgb, var(--avra-deep-black) 72%, transparent);
+  box-shadow: 0 1px 0 rgba(248, 248, 246, 0.08);
+}
+.site-header[data-tone="dark"] .nav-pill { background: rgba(248, 248, 246, 0.07); box-shadow: inset 0 0 0 1px rgba(248, 248, 246, 0.14); }
+.site-header[data-tone="dark"] .nav-pill__item { color: #d6dcd8; }
+.site-header[data-tone="dark"] .nav-pill__item.is-current { background: var(--avra-cream); color: var(--avra-deep-black); }
+.site-header[data-tone="dark"] .nav-burger { background: rgba(248, 248, 246, 0.08); box-shadow: inset 0 0 0 1px rgba(248, 248, 246, 0.2); }
+.site-header[data-tone="dark"] .btn-primary {
+  --btn-bg: linear-gradient(180deg, #6cf7ae 0%, var(--avra-mint) 55%);
+  --btn-fg: var(--avra-deep-black);
+  --btn-light: rgba(255, 255, 255, 0.85);
+  --btn-ring: rgba(0, 120, 60, 0.35);
+  --btn-shadow: rgba(0, 230, 118, 0.55);
+}
+.site-header[data-tone="dark"] .nav-drop, .site-header .nav-sheet { color: var(--avra-deep-black); }
+@media (hover: hover) and (pointer: fine) {
+  .site-header[data-tone="dark"] .nav-pill__item:not(.is-current):hover { background: rgba(248, 248, 246, 0.12); color: var(--avra-cream); }
+}
