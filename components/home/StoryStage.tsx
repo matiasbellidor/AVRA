@@ -146,10 +146,16 @@ function State({ n }: { n: 1 | 2 | 3 | 4 }) {
 }
 
 const TITLES = ["Panel · semana 1", "Panel · puesta en marcha", "Panel · semana 6", "Panel · semana 12"];
+const CAPTIONS = ["Un local sin web", "Tu web, lista para vender", "Visitas que se vuelven turnos", "Más clientes, con datos"];
 
 function Panel({ n, stacked = false, on = false }: { n: 1 | 2 | 3 | 4; stacked?: boolean; on?: boolean }) {
   return (
     <div className={`st-s ${stacked ? "st-s--stack" : ""}`} data-on={on ? "true" : "false"}>
+      <figure className="st-fig">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/story/s${n}.webp`} alt="" width={960} height={600} loading="lazy" decoding="async" />
+        <figcaption className="t-data">{CAPTIONS[n - 1]}</figcaption>
+      </figure>
       <p className="st-bar t-data">
         <span>{TITLES[n - 1]}</span>
         <i data-s={n} aria-hidden="true" />

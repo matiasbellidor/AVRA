@@ -101,7 +101,7 @@ export const SERVICES: Service[] = [
     ],
     howToHire: [
       { title: "A la carta", text: `Desde ${usd(3500)} inicial + ${usd(600)} por mes por local.` },
-      { title: "Dentro de Integral", text: "Instalación y puesta en marcha en 1 local incluidas." },
+      { title: "Dentro de Integral", text: "Instalación y puesta en marcha incluidas." },
     ],
   },
 ];

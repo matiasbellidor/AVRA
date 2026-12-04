@@ -17,8 +17,8 @@
   /* Light tones (2026-12-02 v2, Matías: "más claro, tonalidades y luces"): Cream steps toward Mint,
      so the page reads light and still belongs to the brand. Secondary text keeps ≥ 7:1 on all of them. */
   --avra-paper: #fcfcfa;
-  --avra-mist: #eef3ef;
-  --avra-mist-2: #e3ede7;
+  --avra-mist: #f2f2ee;
+  --avra-mist-2: #e8e8e2;
   --avra-glow: rgba(0, 230, 118, 0.18);
   /* text on Mint-tinted chips: deep Mint drops under 4.5:1 once the chip sits on mist (measured 4.06–4.35) */
   --avra-mint-ink: #006633;
@@ -548,13 +548,12 @@ html:not(.intro-seen) .hero-leg-draw { animation-delay: 1100ms; }
 }
 /* The recommended plan: the same card with a deep Mint ring and its own light in the corner. */
 .card-lit.plan-rec {
-  background: radial-gradient(80% 36% at 100% 0%, rgba(0, 230, 118, 0.12), transparent 70%), #fff;
+  background: #fff;
   box-shadow: inset 0 0 0 2px var(--avra-mint-deep), 0 1px 2px rgba(11, 15, 13, 0.04), 0 44px 80px -40px rgba(0, 82, 41, 0.5);
 }
 /* Inner-page header: the home hero's paper and mist, with one Mint light at the top right. */
 .page-hero.on-light {
   background:
-    radial-gradient(42% 60% at 100% 0%, rgba(0, 230, 118, 0.16), transparent 70%),
     linear-gradient(180deg, var(--avra-paper), var(--avra-mist));
 }
 /* Closing band of the inner pages: mist with a light rising from below. */
@@ -656,7 +655,6 @@ html:not(.intro-seen) .hero-leg-draw { animation-delay: 1100ms; }
 }
 .nav-sheet {
   background:
-    radial-gradient(70% 40% at 100% 0%, rgba(0, 230, 118, 0.14), transparent 70%),
     linear-gradient(180deg, var(--avra-paper), var(--avra-mist));
 }
 

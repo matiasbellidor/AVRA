@@ -63,8 +63,8 @@ export const PLANS: Plan[] = [
     id: "integral",
     name: "Integral",
     forWho: "Para empresas con local físico que quieren crecer y medir todo.",
-    initial: `desde ${usd(9500)}`,
-    monthly: `desde ${usd(2200)} por mes`,
+    initial: `desde ${usd(5500)}`,
+    monthly: "Por proyecto: trimestral o más, según el alcance",
     webTime: "Entrega en un máximo de 2 semanas desde el kick-off (Vision Intelligence: plazo propio)",
     scope: [
       "Desarrollo web a medida e integraciones",
@@ -72,7 +72,7 @@ export const PLANS: Plan[] = [
       "Mantenimiento y soporte prioritario",
     ],
     growth: "Estrategia, redes, contenido, Meta Ads y Google Ads, conversiones, analítica y reporte mensual",
-    vision: "Relevamiento, instalación y puesta en marcha en 1 local, con tablero de tráfico, ocupación, filas y espera",
+    vision: "Relevamiento, instalación y puesta en marcha, con tablero de tráfico, ocupación, filas y espera",
     advisory: "Asesoramiento completo con reunión mensual",
   },
 ];

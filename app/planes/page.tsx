@@ -8,7 +8,7 @@ import { A_LA_CARTE, NOT_INCLUDED, PRICE_NOTE } from "@/content/plans";
 
 export const metadata: Metadata = {
   title: "Planes",
-  description: "Presencia desde USD 550, Negocio desde USD 790 e Integral desde USD 9.500. Qué incluye cada plan, servicios a la carta y condiciones de pago.",
+  description: "Presencia desde USD 550, Negocio desde USD 790 e Integral desde USD 5.500. Qué incluye cada plan, servicios a la carta y condiciones de pago.",
   alternates: { canonical: "/planes" },
 };
 

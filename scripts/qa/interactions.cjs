@@ -93,7 +93,7 @@ async function newPage(browser, opts = {}) {
     const wrap = page.locator(".st-wrap");
     await wrap.scrollIntoViewIfNeeded();
     ok("Story has four numbered steps (01 to 04)", (await page.locator(".st-step").count()) === 4 && (await page.locator(".st-step__n").allTextContents()).join() === "01,02,03,04");
-    ok("Story section is dark (#070B14) with no pause button, no storefront and no 'Ilustración' badge", (await page.evaluate(() => getComputedStyle(document.querySelector(".story")).backgroundColor)) === "rgb(7, 11, 20)" && (await page.locator(".sg-pause, .sg-shop, .sg-tag").count()) === 0 && !/Ilustración/i.test(await page.locator(".story").innerText()));
+    ok("Story section is dark (brand deep black) with no pause button, no storefront and no 'Ilustración' badge", (await page.evaluate(() => getComputedStyle(document.querySelector(".story")).backgroundColor)) === "rgb(11, 15, 13)" && (await page.locator(".sg-pause, .sg-shop, .sg-tag").count()) === 0 && !/Ilustración/i.test(await page.locator(".story").innerText()));
     const copy = await page.locator(".story").innerText();
     ok("Step 02 copy is the data-driven one (no 'creadores reales')", /estructuramos tu web, tu oferta y tu adquisición con métricas claras/i.test(copy) && !/activamos creadores reales/i.test(copy));
     const stepTop = (i) => page.locator(".st-step").nth(i).evaluate((el) => { el.scrollIntoView({ block: "center", behavior: "instant" }); });
@@ -198,7 +198,7 @@ async function newPage(browser, opts = {}) {
     await page.evaluate(() => document.getElementById("inversion").scrollIntoView({ behavior: "instant" }));
     const isoBefore = await page.evaluate(() => document.querySelector(".iso3d")?.dataset.state);
     const priceTxt = await page.locator("#inversion .pc__price").allTextContents();
-    ok("Pricing: three tiers from USD 550, 790 and 9.500", priceTxt.length === 3 && /550/.test(priceTxt[0]) && /790/.test(priceTxt[1]) && /9\.500/.test(priceTxt[2]) && priceTxt.every((t) => /desde/.test(t)), priceTxt.join(" | "));
+    ok("Pricing: three tiers from USD 550, 790 and 5.500", priceTxt.length === 3 && /550/.test(priceTxt[0]) && /790/.test(priceTxt[1]) && /5\.500/.test(priceTxt[2]) && priceTxt.every((t) => /desde/.test(t)), priceTxt.join(" | "));
     const names = (await page.locator("#inversion .pc__name").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
     ok("Tiers: Esencial Launch, Crecimiento Conversion Pro, Escala Full Custom", names.join("|") === "Esencial Launch|Crecimiento Conversion Pro|Escala Full Custom", names.join("|"));
     const boxes = await page.locator("#inversion .pc").evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.height)]; }));

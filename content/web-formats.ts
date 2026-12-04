@@ -1,7 +1,7 @@
 // The three pricing tiers (2026-12-03), mapped to the commercial proposal's plans: Esencial = plan
 // Presencia (landing), Crecimiento = plan Negocio (site of up to 5 pages, the value anchor), Escala =
 // plan Integral. Prices are "desde", in USD, without VAT, and all of them are the proposal's own
-// (550, 790, 9.500 and 2.200 per month). Web projects are paid 50 % at the start and 50 % at launch
+// (550, 790 and, for Escala, 5.500 per project: quarterly or longer depending on scope). Web projects are paid 50 % at the start and 50 % at launch
 // (the "50 % to start" figure is half of the "desde" price). Every tier states the same delivery.
 import { usd } from "@/lib/format";
 
@@ -66,10 +66,10 @@ export const TIERS: Tier[] = [
     tab: "Escala",
     name: "Escala",
     alias: "Full Custom",
-    badge: "Para empresas con local físico",
-    lead: "Desarrollo a medida, crecimiento en redes y medición completa de tu negocio.",
-    price: 9500,
-    priceExtra: `+ desde ${usd(2200)} por mes`,
+    badge: "Para proyectos a medida",
+    lead: "Desarrollo a medida, crecimiento en redes y medición completa, por proyecto.",
+    price: 5500,
+    priceExtra: "Por proyecto: trimestral o más, según el alcance",
     split: false,
     splitNote: "El alcance y las cuotas se fijan por escrito en el diagnóstico gratis.",
     plan: "Plan Integral",
@@ -89,6 +89,6 @@ export const FEATURES: { label: string; v: [string | boolean, string | boolean, 
   { label: "Analítica", v: ["Visitas y consultas", "Con eventos: cada clic que importa", "Con eventos y reporte mensual"] },
   { label: "Cambios", v: ["1 ronda", "2 rondas y 30 días de soporte", "Soporte prioritario"] },
   { label: "Estrategia, redes y anuncios (Meta y Google)", v: [false, false, true] },
-  { label: "Vision Intelligence en 1 local", v: [false, false, "Plazo propio, se fija tras visitar el local"] },
+  { label: "Vision Intelligence", v: [false, false, "Plazo propio, se fija con el alcance"] },
   { label: "Mantenimiento", v: [`Opcional, ${usd(45)} por mes`, `Opcional, ${usd(70)} por mes`, "Incluido"] },
 ];

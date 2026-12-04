@@ -10,7 +10,7 @@ import { SITE } from "@/content/site";
 // on narrow screens) with one shared feature list, the payment split and the step between tiers next to
 // the price. The social/creator work is the Escala tier or a plan made in the free diagnosis. Every
 // figure is the proposal's: Esencial "desde" USD 550 (plan Presencia), Crecimiento "desde" USD 790
-// (plan Negocio), Escala "desde" USD 9.500 + USD 2.200 per month (plan Integral), 50 % at the start and
+// (plan Negocio), Escala "desde" USD 5.500 per project, quarterly or longer (plan Integral), 50 % at the start and
 // 50 % at launch on the web projects.
 const NB = String.fromCharCode(160);
 

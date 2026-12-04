@@ -39,7 +39,7 @@ export default function PlanTable() {
             <Row label="Inversión inicial" strong>
               {p.initial}
             </Row>
-            <Row label="Pago mensual">{p.monthly}</Row>
+            <Row label="Mantenimiento y pagos">{p.monthly}</Row>
             <Row label="Plazo de la web">{p.webTime}</Row>
             <Row label="Digital Experience">
               <ul className="space-y-1.5">
