@@ -14,7 +14,7 @@ export const TIMING: Timing = { parallax: 0.1, stagger: 0.12, fade: 0.6 };
 
 export type VisualCopy =
   | { kind: "conversion"; alt: string; eyebrow: string; title: string; slots: string[]; cta: string; note: string }
-  | { kind: "content"; alt: string; tag: string; reach: { k: string; v: string }; retention: { k: string; v: string } };
+  | { kind: "content"; alt: string; reach: { k: string; v: string }; retention: { k: string; v: string } };
 export type MediaPillarConfig = { id: string; title: string; body: string; media: VisualCopy };
 
 // The two pillars with their own visual: a clean, soft close-up (same light, palette and 4:5 frame for
@@ -30,6 +30,6 @@ export const MEDIA_PILLARS: MediaPillarConfig[] = [
     id: "redes",
     title: "Contenido, redes y creadores",
     body: "Estrategia creativa, Reels de alto impacto, colaboraciones con influencers y campañas en Meta y Google que traen clientes reales.",
-    media: { kind: "content", alt: "Tres piezas de contenido vertical y dos tarjetas de métricas de alcance y retención", tag: "Datos ilustrativos", reach: { k: "Alcance", v: "12,4 k" }, retention: { k: "Retención", v: "68 %" } },
+    media: { kind: "content", alt: "Tres piezas de contenido vertical y dos tarjetas de métricas de alcance y retención", reach: { k: "Alcance", v: "12,4 k" }, retention: { k: "Retención", v: "68 %" } },
   },
 ];

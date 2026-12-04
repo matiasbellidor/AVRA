@@ -79,7 +79,6 @@ function Content({ c }: { c: Extract<VisualCopy, { kind: "content" }> }) {
           <i />
         </span>
       </div>
-      <span className="mp-tag t-data">{c.tag}</span>
     </div>
   );
 }

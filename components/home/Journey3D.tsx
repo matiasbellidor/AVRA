@@ -430,7 +430,7 @@ export default function Journey3D({ beats, vision = false }: { beats: Beat[]; vi
           {vision && (
             <div className="journey__hud" aria-hidden="true">
               <p className="journey__hud-label">
-                <i /> Simulación · datos ilustrativos
+                <i /> Simulación · sin caras ni nombres
               </p>
               <p>
                 <b>14:32</b> Personas ahora 13

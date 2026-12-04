@@ -350,7 +350,6 @@ export default function ServiceVisual({ kind }: { kind: VisualKind }) {
               <dd>Reel #2</dd>
             </div>
           </dl>
-          <Tag>Datos ilustrativos</Tag>
         </>
       )}
 

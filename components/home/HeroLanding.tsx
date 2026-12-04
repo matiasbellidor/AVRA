@@ -32,10 +32,9 @@ export default function HeroLanding() {
   const leads = LEADS + (done ? 1 : 0);
 
   return (
-    <figure className="hl" aria-label="Vista ilustrativa de una landing page que convierte visitas en reservas">
+    <figure className="hl" aria-label="Vista previa de una landing page que convierte visitas en reservas">
       <div className="hl__chrome">
         <span className="hl__url t-data">tunegocio.com.ar</span>
-        <span className="hl__tag">Vista ilustrativa</span>
       </div>
 
       <div className="hl__page">
@@ -83,7 +82,7 @@ export default function HeroLanding() {
         <div><dt>Reservas</dt><dd className="t-data hl__hot">{booked}</dd></div>
         <div><dt>Conversión</dt><dd className="t-data hl__hot">{rate(booked)}%</dd></div>
       </dl>
-      <figcaption className="hl__note">Datos ilustrativos. Cada paso del recorrido queda medido.</figcaption>
+      <figcaption className="hl__note">Cada paso del recorrido queda medido.</figcaption>
     </figure>
   );
 }

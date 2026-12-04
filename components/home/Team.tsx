@@ -5,8 +5,8 @@ import { FOUNDER } from "@/content/site";
 
 // "Quién está detrás" (2026-12-02, Matías: "que la gente confíe en mí"). A named founder with public
 // links instead of placeholders, and the terms AVRA already puts in writing in the commercial proposal
-// and the FAQ (payment in two halves, ownership, dates, ad spend paid directly). No photo until Matías
-// sends one: the name block is typographic on purpose, not a stand-in avatar.
+// and the FAQ (payment in two halves, ownership, dates, ad spend paid directly). The founder's own
+// photo (Matías' LinkedIn picture, 2026-12-04) sits on top of the card.
 const NB = String.fromCharCode(160);
 const TERMS = [
   { t: "Precio cerrado antes de empezar.", d: "Sabés qué incluye, qué no y cuánto cuesta, por escrito." },
@@ -32,6 +32,10 @@ export default function Team() {
         />
         <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-12">
           <Reveal className="founder lg:col-span-5" delay={0.1}>
+            <div className="founder__photo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/matias-bellido.webp" alt="Matías Bellido, fundador de AVRA" width={537} height={516} loading="lazy" decoding="async" />
+            </div>
             <p className="founder__role t-data">{FOUNDER.role} de AVRA</p>
             <p className="founder__name">{FOUNDER.name}</p>
             <p className="mt-6 max-w-[40ch] text-muted">

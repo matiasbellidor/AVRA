@@ -68,7 +68,7 @@ async function newPage(browser, opts = {}) {
     ok("Hero primary CTA requests a landing (own message), different from the header CTA", /Pedir mi landing/.test(await heroReq.innerText()) && /landing page/.test(heroHref) && !/diagnóstico/.test(heroHref));
     const ex = await page.getByRole("link", { name: "Ver ejemplos de landings" }).getAttribute("href");
     ok("Hero secondary CTA points to the examples (#proyectos)", ex === "#proyectos");
-    ok("Hero has the interactive landing preview, labelled illustrative", (await page.locator(".hl").count()) === 1 && /Datos ilustrativos/.test(heroTxt));
+    ok("Hero has the interactive landing preview, with its funnel strip", (await page.locator(".hl").count()) === 1);
     ok("Hero preview: user can pick a slot, confirm and see the funnel move", await (async () => {
       const before = await page.locator(".hl__metrics dd").nth(2).innerText();
       await page.locator(".hl__go").waitFor();
@@ -244,7 +244,7 @@ async function newPage(browser, opts = {}) {
     await ctx.close();
   }
 
-  // ── Footer logo: it goes back to its pose by itself 2 s after being let go ────
+  // ── Footer logo: it goes back to its pose by itself 1.3 s after being let go ────
   {
     const { ctx, page } = await newPage(browser);
     await page.goto(BASE + "/?debug-iso", { waitUntil: "networkidle" });
@@ -259,21 +259,21 @@ async function newPage(browser, opts = {}) {
     await page.mouse.down();
     for (let i = 1; i <= 8; i++) await page.mouse.move(cv.x + cv.width / 2 + i * 14, cv.y + cv.height / 2 + i * 6);
     await page.mouse.up();
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(300);
     ok("Dragging the logo turns it away from the starting pose", (await png()) !== home);
-    await page.waitForTimeout(1100); // 1.8 s after letting go: still where the person left it (no early snap)
-    ok("Before the 2 s it stays where it was left", (await png()) !== home);
-    await page.waitForTimeout(2300); // 2 s + the ease-out (0.9 s) + margin
-    ok("2 s after letting go it is back in the starting pose", (await png()) === home);
+    await page.waitForTimeout(500); // 0.8 s after letting go: still where the person left it (no early snap)
+    ok("Before the 1.3 s it stays where it was left", (await png()) !== home);
+    await page.waitForTimeout(1900); // 1.3 s + the ease-out (0.9 s) + margin
+    ok("1.3 s after letting go it is back in the starting pose", (await png()) === home);
     // grabbing it again before the 2 s are up cancels the return
     await page.mouse.move(cv.x + cv.width / 2, cv.y + cv.height / 2);
     await page.mouse.down();
     for (let i = 1; i <= 8; i++) await page.mouse.move(cv.x + cv.width / 2 - i * 14, cv.y + cv.height / 2 + i * 6);
     await page.mouse.up();
-    await page.waitForTimeout(1200);
-    await page.mouse.down(); // grabbed again 1.2 s after the release: the pending return must be cancelled
-    await page.waitForTimeout(2600); // it would have been home by now (0.8 s left + 0.9 s of ease-out)
-    ok("Grabbing it again before the 2 s cancels the pending return", (await png()) !== home);
+    await page.waitForTimeout(800);
+    await page.mouse.down(); // grabbed again 0.8 s after the release: the pending return must be cancelled
+    await page.waitForTimeout(2000); // it would have been home by now (0.5 s left + 0.9 s of ease-out)
+    ok("Grabbing it again before the 1.3 s cancels the pending return", (await png()) !== home);
     await page.mouse.up();
     await ctx.close();
   }

@@ -24,10 +24,7 @@ export default function BrandGrowthStory() {
         <StoryStage />
 
         <div data-reveal className="story__cta">
-          <div>
-            <p className="story__cta-t">Quiero lograr esto en mi marca</p>
-            <p className="story__cta-n">Los números del panel son de muestra, para mostrar el proceso.</p>
-          </div>
+          <p className="story__cta-t">Quiero lograr esto en mi marca</p>
           <a href={SITE.diagnosis.href} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-logo btn-lg btn-glint" data-magnetic data-cta={SITE.diagnosis.short} data-where="story">
             <span className="btn-logo__ico" aria-hidden="true">
               <WhatsAppLogo size={22} />

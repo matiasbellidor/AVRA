@@ -78,14 +78,14 @@ export default function Isotype3D() {
         pivot.quaternion.premultiply(q.setFromAxisAngle(X, ax));
       };
       const IDLE = 0; // at rest it stays in its starting pose (the idle spin made the return look like it never happened)
-      // Reset (Matías, 2026-12-02): the logo goes back to its starting pose by itself 2 s after the
+      // Reset (Matías, 2026-12-02; 1,3 s since 2026-12-04): the logo goes back to its starting pose by itself 1.3 s after the
       // person lets go of it (and still on tapping the "drag to turn" hint, as a fallback): a slerp
       // with ease-out, never a snap, then it holds still for a moment before the idle spin resumes.
-      // Grabbing it again before the 2 s are up cancels the return.
+      // Grabbing it again before the 1.3 s are up cancels the return.
       let back: { from: InstanceType<typeof THREE.Quaternion>; t0: number } | null = null;
       let holdUntil = 0;
       let autoBack = 0;
-      const AUTO_BACK_MS = 2000;
+      const AUTO_BACK_MS = 1300;
       const BACK_MS = reduce ? 200 : 900;
       const loop = () => {
         raf = 0;
@@ -154,7 +154,7 @@ export default function Isotype3D() {
         vx += d * 0.00012;
         vy += d * 0.0002;
         clearTimeout(autoBack);
-        autoBack = window.setTimeout(() => resetRef.current?.(), AUTO_BACK_MS + 400); // a scroll push comes back too
+        autoBack = window.setTimeout(() => resetRef.current?.(), AUTO_BACK_MS); // a scroll push comes back too
         kick();
       };
       canvas.addEventListener("pointerdown", down);
