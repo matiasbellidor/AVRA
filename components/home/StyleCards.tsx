@@ -1,5 +1,6 @@
 "use client";
 
+import { asset } from "@/lib/asset";
 import { useEffect, useRef, useState } from "react";
 import { usd } from "@/lib/format";
 import { TIERS, type StyleExample } from "@/content/style-examples";
@@ -80,5 +81,5 @@ export function PreviewCard({ title, style, url, shot, embed, alt, tier, price }
 
 export function ExampleCard({ e }: { e: StyleExample }) {
   const tier = TIERS.find((t) => t.id === e.tier)!.label;
-  return <PreviewCard title={e.title} style={e.style} url={e.url} shot={e.shot} embed={e.embed} alt={`Vista previa de ${e.title}, referencia de estilo ${tier.toLowerCase()}`} tier={tier} price={e.price} />;
+  return <PreviewCard title={e.title} style={e.style} url={e.url} shot={asset(e.shot)} embed={e.embed} alt={`Vista previa de ${e.title}, referencia de estilo ${tier.toLowerCase()}`} tier={tier} price={e.price} />;
 }

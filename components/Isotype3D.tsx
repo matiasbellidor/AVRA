@@ -1,5 +1,6 @@
 "use client";
 
+import { asset } from "@/lib/asset";
 import { useEffect, useRef } from "react";
 
 // The AVRA isotype in 3D, floating on the footer with no background (reference: Gestelt's monogram).
@@ -10,7 +11,7 @@ import { useEffect, useRef } from "react";
 //   Without WebGL, the transparent poster stays. Reduced motion: no idle spin and no scroll turn,
 //   dragging still works (the person starts it).
 type Conn = { saveData?: boolean; effectiveType?: string };
-const POSTER = "/brand/isotype-3d.webp";
+const POSTER = asset("/brand/isotype-3d.webp");
 
 export default function Isotype3D() {
   const ref = useRef<HTMLDivElement>(null);

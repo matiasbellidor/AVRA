@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import type { Metadata } from "next";
 import "../home.css";
 import PageHero from "@/components/PageHero";
@@ -45,7 +46,7 @@ export default function ServiciosPersonalesPage() {
           </Reveal>
           <div className="style-grid style-grid--real mt-12">
             {REAL_PROJECTS.map((r) => (
-              <PreviewCard key={r.id} title={r.title} style={r.style} url={r.url} shot={r.shot} embed={false} alt={r.alt} />
+              <PreviewCard key={r.id} title={r.title} style={r.style} url={r.url} shot={asset(r.shot)} embed={false} alt={r.alt} />
             ))}
           </div>
         </div>

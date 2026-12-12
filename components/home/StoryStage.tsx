@@ -1,5 +1,6 @@
 "use client";
 
+import { asset } from "@/lib/asset";
 import { useEffect, useRef, useState } from "react";
 
 // The growth story (2026-12-03 v2): four steps on a vertical rail that fills as the page scrolls, and a
@@ -153,7 +154,7 @@ function Panel({ n, stacked = false, on = false }: { n: 1 | 2 | 3 | 4; stacked?:
     <div className={`st-s ${stacked ? "st-s--stack" : ""}`} data-on={on ? "true" : "false"}>
       <figure className="st-fig">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/story/s${n}.webp`} alt="" width={960} height={600} loading="lazy" decoding="async" />
+        <img src={asset(`/story/s${n}.webp`)} alt="" width={960} height={600} loading="lazy" decoding="async" />
         <figcaption className="t-data">{CAPTIONS[n - 1]}</figcaption>
       </figure>
       <p className="st-bar t-data">

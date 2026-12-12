@@ -1,5 +1,6 @@
 "use client";
 
+import { asset } from "@/lib/asset";
 import { useEffect, useId, useRef } from "react";
 
 // One simple image per pillar, each with its own interaction (Matías, 2026-12-02, reference:
@@ -21,10 +22,10 @@ const at = ({ l, t, w, h }: Box): React.CSSProperties => ({ left: pct(l), top: p
 function Photo({ name }: { name: string }) {
   return (
     <picture>
-      <source type="image/avif" srcSet={`/photos/${name}-600.avif 600w, /photos/${name}-900.avif 900w, /photos/${name}-1200.avif 1200w`} sizes="(min-width: 1024px) 38vw, 92vw" />
+      <source type="image/avif" srcSet={[600, 900, 1200].map((w) => `${asset(`/photos/${name}-${w}.avif`)} ${w}w`).join(", ")} sizes="(min-width: 1024px) 38vw, 92vw" />
       <img
-        src={`/photos/${name}-900.webp`}
-        srcSet={`/photos/${name}-600.webp 600w, /photos/${name}-900.webp 900w, /photos/${name}-1200.webp 1200w`}
+        src={asset(`/photos/${name}-900.webp`)}
+        srcSet={[600, 900, 1200].map((w) => `${asset(`/photos/${name}-${w}.webp`)} ${w}w`).join(", ")}
         sizes="(min-width: 1024px) 38vw, 92vw"
         alt=""
         width={900}

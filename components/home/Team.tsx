@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import SectionHead from "../SectionHead";
 import Reveal from "../Reveal";
 import LinkedInLogo from "../LinkedInLogo";
@@ -34,7 +35,7 @@ export default function Team() {
           <Reveal className="founder lg:col-span-5" delay={0.1}>
             <div className="founder__photo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/matias-bellido.webp" alt="Matías Bellido, fundador de AVRA" width={537} height={516} loading="lazy" decoding="async" />
+              <img src={asset("/brand/matias-bellido.webp")} alt="Matías Bellido, fundador de AVRA" width={537} height={516} loading="lazy" decoding="async" />
             </div>
             <p className="founder__role t-data">{FOUNDER.role} de AVRA</p>
             <p className="founder__name">{FOUNDER.name}</p>

@@ -11,14 +11,23 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];
 
+// GitHub Pages build (STATIC_EXPORT=1): plain files under /AVRA, no server, so no headers() and no server action.
+const staticExport = process.env.STATIC_EXPORT === "1";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components (PPR) cannot be combined with output: export.
+  ...(staticExport ? {} : { cacheComponents: true, partialPrefetching: true }),
   poweredByHeader: false,
-  async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
-  },
+  ...(staticExport
+    ? { output: "export" as const, trailingSlash: true, basePath, images: { unoptimized: true } }
+    : {
+        async headers() {
+          return [{ source: "/:path*", headers: securityHeaders }];
+        },
+      }),
   turbopack: {
+    ...(staticExport ? { resolveAlias: { "@/app/contacto/actions": "./lib/lead-action-static.ts" } } : {}),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

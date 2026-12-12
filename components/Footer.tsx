@@ -5,17 +5,14 @@ import GmailLogo from "./GmailLogo";
 import Isotype3D from "./Isotype3D";
 import { SERVICE_LINKS, SITE } from "@/content/site";
 
-// Cache Components: the year is computed once per prerender, not per request.
-async function currentYear() {
-  "use cache";
-  return new Date().getFullYear();
-}
+// Computed once per build/process (module scope), which is also what Cache Components needed.
+const YEAR = new Date().getFullYear();
 
 // Footer (2026-12-02): the 3D isotype (drag to turn, tap the hint to put it back) next to a contact
 // block in large type, so the address is read whole on every screen (it used to break mid-word in a
 // narrow column), then the site map in two short lists and the legal line.
-export default async function Footer() {
-  const year = await currentYear();
+export default function Footer() {
+  const year = YEAR;
   return (
     <footer className="site-footer on-dark overflow-clip border-t border-line-dark">
       <div className="site-footer__in">

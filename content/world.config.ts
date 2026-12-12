@@ -14,6 +14,7 @@
 // add per section
 //   clip: "/world/vid/dive-N.mp4", clipMobile: "/world/vid/dive-N-m.mp4"
 // and the four connectors below; the engine then plays the clips instead.
+import { asset } from "@/lib/asset";
 import views from "./world.views.json";
 
 type Pt = [number, number];
@@ -64,11 +65,11 @@ const DEPTH = [1.35, 1.5, 1.4, 1, 1.35];
 const layers = (i: number) => {
   const n = i + 1;
   return {
-    still: `/world/scene-${n}.webp`,
-    stillMobile: `/world/scene-${n}-m.webp`,
-    base: `/world/scene-${n}-base.webp`,
-    baseMobile: `/world/scene-${n}-base-m.webp`,
-    ...(views.hasFloat[i] ? { float: `/world/scene-${n}-float.webp`, floatMobile: `/world/scene-${n}-float-m.webp` } : {}),
+    still: asset(`/world/scene-${n}.webp`),
+    stillMobile: asset(`/world/scene-${n}-m.webp`),
+    base: asset(`/world/scene-${n}-base.webp`),
+    baseMobile: asset(`/world/scene-${n}-base-m.webp`),
+    ...(views.hasFloat[i] ? { float: asset(`/world/scene-${n}-float.webp`), floatMobile: asset(`/world/scene-${n}-float-m.webp`) } : {}),
     depth: DEPTH[i],
     view: views.desktopView as View,
     viewMobile: views.mobileView[i] as View,
@@ -95,7 +96,7 @@ export const WORLD_SECTIONS: WorldSection[] = [
     body: "Alguien llega desde un Reel o desde Google, ve el producto y toca «Cómo llegar». Una página clara, un botón.",
     tags: ["Landing page", "Crecimiento en redes"],
     ...layers(0),
-    still: "/world/beat-1.webp",
+    still: asset("/world/beat-1.webp"),
     alt: "Escena 3D: una mano sostiene un celular con la web de un café; se ven unas medialunas, la persona toca «Cómo llegar» y se abre el mapa; detrás, la calle de noche.",
     zoom: 0.32, scroll: 1.3, linger: 0.3,
   },
@@ -107,7 +108,7 @@ export const WORLD_SECTIONS: WorldSection[] = [
     body: "Dos locales iguales, uno al lado del otro. La persona pasa de largo por el que no se encuentra y entra al que ve en Google y en el celular.",
     tags: ["Sitio corporativo", "SEO local"],
     ...layers(1),
-    still: "/world/beat-2.webp",
+    still: asset("/world/beat-2.webp"),
     alt: "Escena 3D: dos locales iguales en la misma vereda; el de la izquierda dice «Sin web» y la clienta pasa de largo, el de la derecha muestra «tulocal.com.ar» y ella entra.",
     zoom: 0.3, scroll: 1.15, linger: 0.3,
   },
@@ -119,7 +120,7 @@ export const WORLD_SECTIONS: WorldSection[] = [
     body: "La persona que te vio en el celular ahora está en tu local. Ese es el cliente que medimos.",
     tags: ["Del clic al cliente"],
     ...layers(2),
-    still: "/world/beat-3.webp",
+    still: asset("/world/beat-3.webp"),
     alt: "Escena 3D: el interior del local, con mesas ocupadas, el mostrador y tres personas en la fila de la caja.",
     zoom: 0.3, scroll: 1.15, linger: 0.3,
   },
@@ -131,7 +132,7 @@ export const WORLD_SECTIONS: WorldSection[] = [
     body: "Cuánta gente entra, cuánto espera, cuánto tiempo pasa en cada mesa y qué pidió. Sin caras ni nombres.",
     tags: ["Computer Vision", "Pedidos desde tu caja"],
     ...layers(3),
-    still: "/world/beat-4.webp",
+    still: asset("/world/beat-4.webp"),
     alt: "Simulación 3D: el mismo local visto desde arriba, sin techo, con marcos de detección sobre siluetas anónimas y, en cada mesa, el tiempo que lleva ocupada y lo que pidió.",
     zoom: 0.16, scroll: 1.4, linger: 0.4,
   },
@@ -143,7 +144,7 @@ export const WORLD_SECTIONS: WorldSection[] = [
     body: "Consultas, ventas y costo por cliente en un tablero. Con eso decidimos dónde poner la plata el mes que viene.",
     tags: ["Datos y KPIs"],
     ...layers(4),
-    still: "/world/beat-5.webp",
+    still: asset("/world/beat-5.webp"),
     alt: "Escena 3D: vista aérea del local con fila en la vereda y nueve velas verdes, como las de un gráfico de bolsa, que suben en escalera desde la puerta.",
     zoom: 0.22, scroll: 1.3, linger: 0.3,
   },
