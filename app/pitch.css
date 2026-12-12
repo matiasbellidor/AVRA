@@ -1,0 +1,26 @@
+/* /pitch: internal pitches. Uses the brand tokens; light page, mint only on the active tab and links. */
+.pt-tabs { display: flex; gap: 6px; padding: 5px; width: fit-content; max-width: 100%; flex-wrap: wrap; border: 1px solid var(--color-line); border-radius: 12px; background: var(--avra-mist); }
+.pt-tab { min-height: 44px; padding: 0 18px; border-radius: 8px; font-weight: 600; font-size: 15px; color: var(--avra-mint-ink); cursor: pointer; }
+.pt-tab[aria-selected="true"] { background: var(--avra-deep-black); color: #fff; }
+.pt-tab:focus-visible, .pt-link:focus-visible { outline: 2px solid var(--avra-mint-ink); outline-offset: 2px; }
+.pt-panel { margin-top: 36px; max-width: 78ch; }
+.pt-panel[hidden] { display: none; }
+.pt-lead { font-size: 18px; line-height: 1.55; color: var(--color-muted, #3d4a44); }
+.pt-title { font-size: clamp(28px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; margin-bottom: 14px; }
+.pt-steps { margin-top: 32px; display: grid; gap: 0; }
+.pt-step { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 24px 0; border-top: 1px solid var(--color-line); }
+.pt-n { color: var(--avra-mint-ink); padding-top: 4px; }
+.pt-h { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+.pt-open { margin-top: 6px; }
+.pt-link { color: var(--avra-mint-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pt-say { margin-top: 12px; display: grid; gap: 8px; padding-left: 18px; list-style: disc; }
+.pt-ask { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--avra-mist); }
+.pt-sub { margin-top: 40px; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+.pt-obj { margin-top: 14px; display: grid; gap: 14px; }
+.pt-obj dt { font-weight: 650; }
+.pt-obj dd { margin-top: 2px; }
+.pt-rules, .pt-start { margin-top: 12px; display: grid; gap: 8px; padding-left: 20px; }
+.pt-rules { list-style: disc; }
+.pt-start { list-style: decimal; }
+.pt-block p { margin-top: 12px; }
+.pt-cta { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }

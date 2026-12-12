@@ -69,11 +69,21 @@ export default function Footer() {
         <div className="border-t border-line-dark">
           <div className="wrap flex flex-col gap-3 py-6 text-[14px] text-muted-dark sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-center gap-3">
-              <Lockup tone="dark" className="h-[18px] w-auto" />
+              <Link href="/pitch" aria-label="AVRA" className="inline-flex">
+                <Lockup tone="dark" className="h-[18px] w-auto" />
+              </Link>
               <span className="font-medium text-cream">{SITE.signoff}</span>
             </p>
-            <p>
-              © {year} AVRA · {SITE.country}
+            <p className="flex items-center gap-3">
+              <span>
+                © {year} AVRA · {SITE.country}
+              </span>
+              <Link href="/pitch" aria-label="Acceso interno" className="foot-lock">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="4" y="11" width="16" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+              </Link>
             </p>
           </div>
         </div>

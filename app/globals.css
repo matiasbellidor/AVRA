@@ -947,3 +947,8 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
 @media (hover: hover) and (pointer: fine) {
   .site-header[data-tone="dark"] .nav-pill__item:not(.is-current):hover { background: rgba(248, 248, 246, 0.12); color: var(--avra-cream); }
 }
+
+/* Footer padlock: there, but you have to look for it. */
+.foot-lock { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -12px; color: currentColor; opacity: 0.16; transition: opacity 0.25s; }
+.foot-lock:focus-visible { opacity: 1; outline: 2px solid var(--avra-mint); outline-offset: 2px; border-radius: 6px; }
+@media (hover: hover) and (pointer: fine) { .foot-lock:hover { opacity: 0.7; } }
