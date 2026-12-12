@@ -24,3 +24,10 @@
 .pt-start { list-style: decimal; }
 .pt-block p { margin-top: 12px; }
 .pt-cta { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+
+.pt-gate { display: grid; justify-items: start; gap: 14px; }
+.pt-pin { display: flex; gap: 8px; }
+.pt-pin input { width: 44px; height: 54px; text-align: center; font-size: 22px; border: 1px solid var(--color-line); border-radius: 10px; background: #fff; }
+.pt-pin input:focus-visible { outline: 2px solid var(--avra-mint-ink); outline-offset: 1px; }
+.pt-pin input[aria-invalid="true"] { border-color: #b3261e; }
+.pt-err { min-height: 1.4em; color: #b3261e; font-weight: 600; }

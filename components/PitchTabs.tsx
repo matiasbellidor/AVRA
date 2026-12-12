@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { HR_BLOCKS, HR_HERO, HR_STEPS, OBJECTIONS, SALES_INTRO, SALES_RULES, SALES_STEPS } from "@/content/pitch";
+import type { PitchData } from "@/lib/pitch";
 import { SITE, waLink } from "@/content/site";
 
 type Tab = "vendedores" | "sumarse";
@@ -11,7 +11,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "sumarse", label: "Para sumarse al equipo" },
 ];
 
-export default function PitchTabs() {
+export default function PitchTabs({ data }: { data: PitchData }) {
+  const { HR_BLOCKS, HR_HERO, HR_STEPS, OBJECTIONS, SALES_INTRO, SALES_RULES, SALES_STEPS } = data;
   const [tab, setTab] = useState<Tab>("vendedores");
   const base = useId();
 

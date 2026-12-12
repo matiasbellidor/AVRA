@@ -47,3 +47,6 @@ next-env.d.ts
 # raw Lighthouse JSON from baseline runs (summaries are committed)
 /docs/baseline/lighthouse/
 /docs/baseline/lighthouse-cpu2x/
+
+# plain text of the internal pitch (only the encrypted copy is committed)
+/private/
