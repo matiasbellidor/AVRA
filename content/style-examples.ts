@@ -45,9 +45,9 @@ export const TIERS: { id: Tier; label: string }[] = [
 export const DEFAULT_RUBRO: Rubro = "cafe";
 
 export const EXAMPLES: StyleExample[] = [
-  { id: "cafe-basica", rubro: "cafe", tier: "basica", title: "Ristretto", style: "Gráfico y directo: titulares enormes, un color de marca saturado y la foto de producto al frente.", url: "https://ristretto-coffee.framer.website/", embed: true, shot: "/work/style-cafe.webp", price: 550 },
-  { id: "cafe-motion", rubro: "cafe", tier: "motion", title: "Caffino", style: "Cálido y fotográfico: una taza protagonista, tipografía con serif y la reserva siempre visible.", url: "https://caffino.framer.website/", embed: true, shot: "/work/ex-caffino.webp", price: 890 },
-  { id: "cafe-premium", rubro: "cafe", tier: "premium", title: "Kafe Milano", style: "Editorial y vivo: tarjetas que simulan una red social sobre fotos de comida, con detalles interactivos.", url: "https://kafemilano.framer.website/", embed: true, shot: "/work/ex-kafemilano.webp", price: 1600 },
+  { id: "cafe-basica", rubro: "cafe", tier: "basica", title: "Kafe Milano", style: "Editorial y vivo: tarjetas que simulan una red social sobre fotos de comida, con detalles interactivos.", url: "https://kafemilano.framer.website/", embed: true, shot: "/work/ex-kafemilano.webp", price: 550 },
+  { id: "cafe-motion", rubro: "cafe", tier: "motion", title: "Caffino", style: "Cálido y fotográfico: una taza protagonista, tipografía con serif y la reserva siempre visible.", url: "https://caffino.framer.website/", embed: true, shot: "/work/ex-caffino.webp", price: 770 },
+  { id: "cafe-premium", rubro: "cafe", tier: "premium", title: "Ristretto", style: "Gráfico y directo: titulares enormes, un color de marca saturado y la foto de producto al frente.", url: "https://ristretto-coffee.framer.website/", embed: true, shot: "/work/style-cafe.webp", price: 850 },
 
   { id: "restaurante-basica", rubro: "restaurante", tier: "basica", title: "Platter", style: "Tipografía gigante sobre verde profundo, un collage de platos y la reserva en el menú.", url: "https://platter.framer.website/", embed: true, shot: "/work/ex-platter.webp", price: 650 },
   { id: "restaurante-motion", rubro: "restaurante", tier: "motion", title: "Armanello", style: "Sobrio y elegante: salón en foto de fondo, un arco con los horarios y el llamado a reservar.", url: "https://armanello.framer.website/", embed: true, shot: "/work/ex-armanello.webp", price: 990 },
